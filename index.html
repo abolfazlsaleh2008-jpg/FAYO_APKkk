@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<title>فایو (FAYO) — دستیار هوشمند مطالعه و برنامه‌ریزی</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.35);
+    --pro: #f59e0b;
+    --pro-bg: rgba(245, 158, 11, 0.14);
+    --pro-border: rgba(245, 158, 11, 0.42);
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius: 18px;
+  }
+
+  /* 4 Free Themes */
+  body[data-theme="midnight"] { --bg:#0f172a; --surface:#1e293b; --surface-2:#273549; --primary:#3b82f6; --primary-glow:rgba(59,130,246,0.35); --text:#f8fafc; --muted:#94a3b8; }
+  body[data-theme="emerald"]  { --bg:#06231d; --surface:#0d332b; --surface-2:#13453a; --primary:#10b981; --primary-glow:rgba(16,185,129,0.35); --text:#ecfdf5; --muted:#86efac; }
+  body[data-theme="daylight"] { --bg:#f1f5f9; --surface:#ffffff; --surface-2:#e2e8f0; --primary:#2563eb; --primary-glow:rgba(37,99,235,0.22); --text:#0f172a; --muted:#475569; --border:rgba(15,23,42,0.12); }
+  body[data-theme="sand"]     { --bg:#fdf8f0; --surface:#fffdf9; --surface-2:#f3eadc; --primary:#d97706; --primary-glow:rgba(217,119,6,0.22); --text:#292524; --muted:#78716c; --border:rgba(41,37,36,0.12); }
+
+  /* 6 PRO Themes */
+  body[data-theme="royal_gold"] { --bg:#120f0a; --surface:#1f1910; --surface-2:#2d2417; --primary:#f59e0b; --primary-glow:rgba(245,158,11,0.38); --text:#fffbeb; --muted:#d6bc8b; }
+  body[data-theme="cyber_violet"] { --bg:#130b24; --surface:#20133b; --surface-2:#2e1c52; --primary:#a855f7; --primary-glow:rgba(168,85,247,0.38); --text:#faf5ff; --muted:#c4b5fd; }
+  body[data-theme="crimson_obsidian"] { --bg:#170a0d; --surface:#261116; --surface-2:#381820; --primary:#f43f5e; --primary-glow:rgba(244,63,94,0.38); --text:#fff1f2; --muted:#fda4af; }
+  body[data-theme="ocean_abyss"] { --bg:#071926; --surface:#0d283b; --surface-2:#143954; --primary:#06b6d4; --primary-glow:rgba(6,182,212,0.38); --text:#ecfeff; --muted:#67e8f9; }
+  body[data-theme="aurora_mint"] { --bg:#091c1a; --surface:#112e2b; --surface-2:#18403c; --primary:#2dd4bf; --primary-glow:rgba(45,212,191,0.38); --text:#f0fdfa; --muted:#99f6e4; }
+  body[data-theme="amoled_pure"] { --bg:#000000; --surface:#111113; --surface-2:#1c1c20; --primary:#60a5fa; --primary-glow:rgba(96,165,250,0.35); --text:#ffffff; --muted:#a1a1aa; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: Tahoma, Vazirmatn, system-ui, -apple-system, sans-serif; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); height: 100%; overflow-x: hidden; }
+  body { display: flex; justify-content: center; }
+
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100dvh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  /* Auth Screen */
+  .auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 410px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .brand-logo {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: #fff; margin: 0 auto 10px;
+    box-shadow: 0 10px 25px var(--primary-glow);
+  }
+
+  /* Top Header */
+  .top-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .badge.pro {
+    background: var(--pro-bg); border-color: var(--pro-border); color: var(--pro);
+  }
+  .badge.online { color: var(--success); }
+
+  /* Mode Switcher */
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 10px 14px 4px;
+  }
+  .mode-btn {
+    padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .mode-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 4px 14px var(--primary-glow);
+  }
+  .mode-btn.disabled {
+    opacity: 0.55; cursor: not-allowed;
+  }
+
+  /* Main Content */
+  .main-content {
+    flex: 1;
+    padding: 10px 14px 96px;
+    overflow-y: auto;
+  }
+  .tab-view { display: none; animation: fadeIn 0.18s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card.pro-card {
+    border-color: var(--pro-border);
+    background: linear-gradient(180deg, var(--pro-bg), var(--surface));
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .pro-tag {
+    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: var(--pro-bg); color: var(--pro); border: 1px solid var(--pro-border);
+  }
+
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 13px; outline: none; margin-bottom: 8px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px var(--primary-glow); }
+  .btn-pro { background: var(--pro); color: #111827; }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-block { width: 100%; }
+
+  /* Circular Timer */
+  .timer-wrap {
+    display: flex; flex-direction: column; align-items: center; padding: 10px 0 4px;
+  }
+  .timer-circle {
+    width: 224px; height: 224px; border-radius: 50%;
+    border: 6px solid var(--surface-2);
+    box-shadow: 0 0 0 3px var(--primary-glow), inset 0 0 28px rgba(0,0,0,0.28);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; margin: 10px 0 14px;
+    background: radial-gradient(circle at center, var(--surface-2) 0%, var(--surface) 75%);
+  }
+  .timer-circle.running {
+    border-color: var(--primary);
+    animation: pulseRing 2s infinite;
+  }
+  .timer-circle.resting {
+    border-color: var(--pro);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 var(--primary-glow); }
+    70% { box-shadow: 0 0 0 14px rgba(59,130,246,0); }
+    100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+  }
+  .timer-digits { font-size: 34px; font-weight: 900; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .start-center-btn {
+    margin-top: 8px; padding: 9px 26px; border-radius: 999px;
+    background: var(--primary); color: #fff; font-weight: 900; font-size: 14px;
+    letter-spacing: 1.5px; border: none; cursor: pointer;
+    box-shadow: 0 6px 18px var(--primary-glow);
+  }
+
+  /* 5-Icon Bottom Navigation (Exact layout: MORE, JOURNAL, HOME [larger center], PLAN, REPORTS) */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 460px; height: 72px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    align-items: center; padding: 0 6px; z-index: 200;
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; cursor: pointer; padding: 6px 2px; font-size: 10px; font-weight: 800;
+  }
+  .nav-item svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .nav-item.active { color: var(--primary); }
+
+  .nav-item.home-center {
+    transform: translateY(-12px);
+  }
+  .nav-item.home-center .home-orb {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #6366f1);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px var(--primary-glow);
+    border: 3px solid var(--bg);
+  }
+  .nav-item.home-center svg { width: 26px; height: 26px; stroke: #fff; }
+  .nav-item.home-center span { color: var(--text); margin-top: 2px; }
+
+  /* Grids & Bars */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box {
+    background: var(--surface-2); border-radius: 14px; padding: 10px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-val { font-size: 17px; font-weight: 900; color: var(--primary); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .week-bars {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    align-items: end; height: 130px; padding-top: 16px;
+  }
+  .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+  .bar-fill { width: 100%; max-width: 26px; background: var(--primary); border-radius: 8px 8px 4px 4px; min-height: 4px; transition: height 0.3s; }
+  .bar-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 950;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 18px;
+  }
+
+  .list-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: 12px; background: var(--surface-2);
+    margin-bottom: 6px; font-size: 12px;
+  }
+  .pill { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; background: var(--surface); }
+  .toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; border: 1px solid var(--primary);
+    padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    z-index: 1200; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+
+  /* Full-Space Independent General Mode */
+  body.general-space {
+    --bg: #07131f;
+    --surface: #0e2236;
+    --surface-2: #15314d;
+    --primary: #06b6d4;
+    --primary-glow: rgba(6, 182, 212, 0.36);
+  }
+  body.general-space[data-theme="daylight"] {
+    --bg: #eef6fb;
+    --surface: #ffffff;
+    --surface-2: #dcecf7;
+    --primary: #0284c7;
+    --primary-glow: rgba(2, 132, 199, 0.24);
+    --text: #082f49;
+    --muted: #33658a;
+  }
+  body.general-space .brand-logo {
+    background: linear-gradient(135deg, var(--primary), #0ea5e9);
+  }
+  body.general-space .nav-item.home-center .home-orb {
+    background: linear-gradient(135deg, var(--primary), #0ea5e9);
+  }
+  .gen-space-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+
+
+  /* General Space Isolation & 3-Icon Dock */
+  body.general-space .bottom-nav {
+    display: none !important;
+  }
+  body.general-space.general-authenticated .gen-bottom-nav {
+    display: grid !important;
+  }
+  body.general-space .main-content {
+    padding-bottom: 92px;
+  }
+  .gen-bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 460px;
+    height: 70px;
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    padding: 0 12px;
+    z-index: 210;
+  }
+  .gen-nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 4px;
+    border-radius: 12px;
+  }
+  .gen-nav-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+  .gen-nav-btn.active {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+  .gen-subview {
+    display: none;
+    animation: fadeIn 0.18s ease;
+  }
+  .gen-subview.active {
+    display: block;
+  }
+
+
+  .gen-timer-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .gen-timer-digits {
+    font-size: 28px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+    margin: 4px 0 8px;
+  }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .preset-chip {
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .gen-filter-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .gen-filter-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gen-filter-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .gen-note-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+
+  /* Compact Single-System Switcher with Arrow Dropdown */
+  .mode-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px 4px;
+    position: relative;
+    z-index: 120;
+  }
+  .system-picker-wrap {
+    position: relative;
+    flex: 1;
+  }
+  .system-picker-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.16);
+  }
+  .system-picker-btn .sys-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--primary);
+  }
+  .system-picker-btn .sys-arrow {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.18s ease;
+  }
+  .system-picker-wrap.open .sys-arrow {
+    transform: rotate(180deg);
+  }
+  .system-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    z-index: 300;
+  }
+  .system-picker-wrap.open .system-dropdown-menu {
+    display: block;
+    animation: fadeIn 0.15s ease;
+  }
+  .system-option-btn {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: right;
+  }
+  .system-option-btn:hover {
+    background: var(--surface-2);
+  }
+  .system-option-btn.active {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+  }
+
+  /* Green/Red Activity Calendar for Planner (General System) */
+  .cal-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .cal-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-day-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    position: relative;
+  }
+  .cal-day-cell:active {
+    transform: scale(0.94);
+  }
+  .cal-day-cell.empty {
+    background: transparent;
+    cursor: default;
+  }
+  .cal-day-cell.has-log {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #34d399;
+  }
+  body.general-space[data-theme="daylight"] .cal-day-cell.has-log {
+    background: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+  .cal-day-cell.no-log {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #f87171;
+  }
+  body.general-space[data-theme="daylight"] .cal-day-cell.no-log {
+    background: rgba(239, 68, 68, 0.13);
+    color: #b91c1c;
+  }
+  .cal-day-cell.selected-day {
+    box-shadow: 0 0 0 2px var(--primary);
+    transform: scale(1.04);
+  }
+  .cal-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .cal-dot-green {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    margin-left: 4px;
+  }
+  .cal-dot-red {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    margin-left: 4px;
+  }
+  .adult-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .adult-task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  @media print {
+    .bottom-nav, .top-bar, .mode-switch, .no-print { display: none !important; }
+    .app-shell { max-width: 100%; border: none; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body data-theme="midnight">
+
+<div id="toast" class="toast"></div>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand-logo">5</div>
+    <h2 style="text-align:center;margin:0 0 4px;font-size:20px;">فایو (FAYO)</h2>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin:0 0 16px;">سیستم هوشمند مطالعه، برنامه‌ریزی و پیشرفت تحصیلی</p>
+
+    <div class="grid-2" style="margin-bottom:12px;">
+      <button type="button" id="authModeLoginBtn" class="btn btn-primary" onclick="setAuthMode('login')">ورود به حساب</button>
+      <button type="button" id="authModeRegBtn" class="btn btn-ghost" onclick="setAuthMode('register')">ساخت حساب جدید</button>
+    </div>
+
+    <div id="regFields" style="display:none;">
+      <input type="text" id="authName" placeholder="نام و نام خانوادگی (مثلاً: علی رضایی)">
+      <select id="authGrade">
+        <option value="دهم">پایه دهم</option>
+        <option value="یازدهم">پایه یازدهم</option>
+        <option value="دوازدهم" selected>پایه دوازدهم</option>
+        <option value="پشت کنکوری">پشت کنکوری</option>
+      </select>
+      <select id="authMajor">
+        <option value="تجربی">رشته علوم تجربی</option>
+        <option value="ریاضی">رشته ریاضی و فیزیک</option>
+        <option value="انسانی">رشته علوم انسانی</option>
+      </select>
+    </div>
+
+    <input type="email" id="authEmail" placeholder="ایمیل شما (مثلاً: student@gmail.com)" dir="ltr">
+    <input type="password" id="authPassword" placeholder="رمز عبور (حداقل ۶ کاراکتر)" dir="ltr">
+
+    <button type="button" id="authSubmitBtn" class="btn btn-primary btn-block" onclick="handleAuthSubmit()">ورود به فایو</button>
+    <div style="height:8px;"></div>
+    <button type="button" class="btn btn-ghost btn-block" onclick="enterOfflineMode()">ورود آفلاین / ادامه بدون اینترنت (نت ملی)</button>
+    <p id="authMsg" style="color:var(--pro);font-size:11px;text-align:center;margin:10px 0 0;min-height:16px;"></p>
+  </div>
+</div>
+
+<!-- MAIN APP SHELL -->
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="top-bar">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <strong style="font-size:15px;">فایو</strong>
+      <span id="planBadge" class="badge">نسخه رایگان</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span id="leagueBadge" class="badge">🌱 تازه‌کار • 0 XP</span>
+      <button type="button" class="badge" style="cursor:pointer;" onclick="openProfileModal()">👤 پروفایل</button>
+    </div>
+  </header>
+
+  <!-- SINGLE SYSTEM SWITCHER WITH SMALL ARROW -->
+  <div class="mode-switch">
+    <div id="systemPickerWrap" class="system-picker-wrap">
+      <button type="button" id="systemPickerBtn" class="system-picker-btn" onclick="toggleSystemDropdown(event)">
+        <span class="sys-current" id="activeSystemLabel">🎓 سیستم دانش‌آموزی</span>
+        <span class="sys-arrow" id="systemPickerArrow">▾</span>
+      </button>
+      <div id="systemDropdownMenu" class="system-dropdown-menu">
+        <button type="button" id="studentModeBtn" class="system-option-btn active" onclick="selectSystemFromMenu('student')">
+          <span>🎓 سیستم دانش‌آموزی</span>
+          <span style="font-size:10px;color:var(--muted);">مطالعه و کنکور</span>
+        </button>
+        <button type="button" id="generalModeBtn" class="system-option-btn" onclick="selectSystemFromMenu('general')">
+          <span>🌐 پلنر (سیستم عمومی)</span>
+          <span style="font-size:10px;color:var(--muted);">تقویم، پروژه و تصمیم</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN VIEWS -->
+  <main class="main-content">
+
+    <!-- 1. HOME VIEW -->
+    <section id="view-HOME" class="tab-view active">
+      <!-- Live Metrics Bar -->
+      <div class="card" style="padding:10px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span class="badge online">● آنلاین هم‌اکنون: <b id="onlineCount">1</b> نفر</span>
+          <span id="installStatBadge" class="badge pro" style="display:none;">📲 کل نصب‌ها: <b id="installCount">1</b></span>
+          <span id="syncStatusBadge" class="badge" onclick="syncOfflineQueue()" style="cursor:pointer;">☁️ همگام</span>
+        </div>
+      </div>
+
+      <!-- Free Circular Timer Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ تایمر آزاد مطالعه</span>
+          <span id="activeSubjectLabel" class="pill">درسی انتخاب نشده</span>
+        </div>
+
+        <!-- Mandatory Subject Selection + Custom Subject -->
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <select id="subjectSelect" style="margin-bottom:0;flex:1;" onchange="onSubjectSelectChange()">
+            <option value="">-- انتخاب اجباری درس پیش از شروع --</option>
+          </select>
+          <button type="button" class="btn btn-ghost" onclick="toggleAddSubjectBox()" title="افزودن درس دلخواه">➕ درس</button>
+        </div>
+        <div id="customSubjectBox" style="display:none;gap:6px;margin-bottom:8px;">
+          <input type="text" id="customSubjectInput" placeholder="نام درس دلخواه (مثلاً: زمین‌شناسی)" style="margin-bottom:0;flex:1;">
+          <button type="button" class="btn btn-primary" onclick="addCustomSubject()">ثبت</button>
+        </div>
+
+        <div class="timer-wrap">
+          <div id="timerCircle" class="timer-circle">
+            <span id="timerStateText" style="font-size:11px;color:var(--muted);font-weight:700;">آماده شروع</span>
+            <div id="timerDisplay" class="timer-digits">00:00:00</div>
+            <button type="button" id="centerStartBtn" class="start-center-btn" onclick="startStudyTimer()">START</button>
+          </div>
+
+          <!-- Running Controls -->
+          <div id="runningControls" style="display:none;width:100%;gap:8px;grid-template-columns:1fr 1fr;">
+            <button type="button" class="btn btn-pro" onclick="openRestModal()">☕ توقف و استراحت</button>
+            <button type="button" class="btn btn-danger" onclick="openFinishModal()">⏹ پایان و ثبت</button>
+          </div>
+
+          <!-- Resting Controls -->
+          <div id="restingControls" style="display:none;width:100%;text-align:center;">
+            <div style="background:var(--pro-bg);border:1px solid var(--pro-border);border-radius:14px;padding:10px;margin-bottom:8px;">
+              <div style="font-size:12px;font-weight:800;color:var(--pro);" id="restStatusLabel">در حال استراحت...</div>
+              <div style="font-size:22px;font-weight:900;margin:4px 0;" id="restTimerDisplay">10:00</div>
+              <div style="font-size:11px;color:var(--muted);" id="restOvertimeNote">پس از اتمام استراحت هشدار فعال می‌شود</div>
+            </div>
+            <button type="button" class="btn btn-success btn-block" onclick="resumeFromRest()">▶️ ادامه مطالعه</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today Summary -->
+      <div class="card">
+        <div class="card-title"><span>📊 عملکرد امروز</span><span id="todayDateLabel" style="font-size:11px;color:var(--muted);"></span></div>
+        <div class="grid-3">
+          <div class="stat-box"><div class="stat-val" id="todayMinutes">0</div><div class="stat-lbl">دقیقه مطالعه</div></div>
+          <div class="stat-box"><div class="stat-val" id="todayTests">0</div><div class="stat-lbl">تست زده‌شده</div></div>
+          <div class="stat-box"><div class="stat-val" id="todayDesc">0</div><div class="stat-lbl">سؤال تشریحی</div></div>
+        </div>
+      </div>
+
+      <!-- Recent Sessions -->
+      <div class="card">
+        <div class="card-title"><span>🕒 آخرین جلسات ثبت‌شده</span></div>
+        <div id="recentSessionsList"></div>
+      </div>
+    </section>
+
+    <!-- 2. PLAN VIEW -->
+    <section id="view-PLAN" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>📅 برنامه‌ریز هفتگی (شنبه تا جمعه)</span></div>
+        <div class="grid-2">
+          <select id="planDay">
+            <option value="شنبه">شنبه</option>
+            <option value="یکشنبه">یکشنبه</option>
+            <option value="دوشنبه">دوشنبه</option>
+            <option value="سه‌شنبه">سه‌شنبه</option>
+            <option value="چهارشنبه">چهارشنبه</option>
+            <option value="پنج‌شنبه">پنج‌شنبه</option>
+            <option value="جمعه">جمعه</option>
+          </select>
+          <select id="planSubject"></select>
+        </div>
+        <div class="grid-2">
+          <input type="text" id="planTopic" placeholder="مبحث یا فصل (مثلاً: تابع)">
+          <input type="number" id="planTargetMin" placeholder="هدف (دقیقه)" value="60">
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="addPlanTask()">➕ افزودن به برنامه هفته</button>
+      </div>
+
+      <!-- PRO Feature: Auto Weekly Scheduler -->
+      <div class="card pro-card">
+        <div class="card-title"><span>⚡ چیدمان خودکار برنامه هفته</span><span class="pro-tag">PRO</span></div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">تولید برنامه متعادل از شنبه تا جمعه بر اساس کمترین مطالعه دروس شما.</p>
+        <button type="button" class="btn btn-pro btn-block" onclick="runProAutoPlan()">تولید برنامه هوشمند هفته</button>
+      </div>
+
+      <div id="weeklyPlanContainer"></div>
+    </section>
+
+    <!-- 3. REPORTS VIEW -->
+    <section id="view-REPORTS" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 گزارش‌های جامع مطالعه</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost" style="padding:5px 9px;font-size:11px;" onclick="exportCSV()">خروجی CSV</button>
+            <button type="button" class="btn btn-primary" style="padding:5px 9px;font-size:11px;" onclick="exportPDF()">خروجی PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
+          <button type="button" class="btn btn-primary report-period-btn" data-period="daily" onclick="setReportPeriod('daily')">روزانه</button>
+          <button type="button" class="btn btn-ghost report-period-btn" data-period="weekly" onclick="setReportPeriod('weekly')">هفتگی</button>
+          <button type="button" class="btn btn-ghost report-period-btn" data-period="monthly" onclick="setReportPeriod('monthly')">ماهانه</button>
+          <button type="button" class="btn btn-ghost report-period-btn" data-period="yearly" onclick="setReportPeriod('yearly')">سالانه</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-box"><div class="stat-val" id="repTotalHours">0</div><div class="stat-lbl">ساعت مطالعه</div></div>
+          <div class="stat-box"><div class="stat-val" id="repTotalTests">0</div><div class="stat-lbl">کل تست‌ها</div></div>
+          <div class="stat-box"><div class="stat-val" id="repTotalDesc">0</div><div class="stat-lbl">کل تشریحی</div></div>
+        </div>
+
+        <h4 style="font-size:12px;margin:14px 0 6px;color:var(--muted);">نمودار هفتگی (شنبه تا جمعه)</h4>
+        <div id="weekChart" class="week-bars"></div>
+      </div>
+
+      <!-- Subject Breakdown -->
+      <div class="card">
+        <div class="card-title"><span>📚 تفکیک دروس</span></div>
+        <div id="subjectReportList"></div>
+      </div>
+
+      <!-- PRO Feature: Balance Analysis -->
+      <div class="card pro-card">
+        <div class="card-title"><span>🧠 تحلیل هوشمند تعادل دروس</span><span class="pro-tag">PRO</span></div>
+        <div id="proBalanceContent" style="font-size:12px;color:var(--muted);">برای مشاهده تحلیل ضعف و تعادل مطالعاتی کلیک کنید.</div>
+        <button type="button" class="btn btn-pro btn-block" style="margin-top:8px;" onclick="analyzeSubjectBalance()">تحلیل تعادل دروس</button>
+      </div>
+    </section>
+
+    <!-- 4. JOURNAL VIEW -->
+    <section id="view-JOURNAL" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>📓 دفتر روزانه و ثبت حال‌وهوا</span></div>
+        <select id="journalMood">
+          <option value="عالی و پرانرژی 🚀">حس امروز: عالی و پرانرژی 🚀</option>
+          <option value="خوب و متمرکز 🙂">حس امروز: خوب و متمرکز 🙂</option>
+          <option value="معمولی 😐">حس امروز: معمولی 😐</option>
+          <option value="خسته ولی ادامه می‌دهم 💪">حس امروز: خسته ولی ادامه می‌دهم 💪</option>
+        </select>
+        <textarea id="journalText" rows="3" placeholder="امروز چطور گذشت؟ چه دستاوردی داشتی یا چه چیزی تمرکزت را کم کرد؟"></textarea>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveJournalEntry()">💾 ثبت در دفتر روزانه</button>
+      </div>
+      <div id="journalList"></div>
+    </section>
+
+    <!-- 5. MORE VIEW (All Extra Free & PRO Tools, NO Group Study) -->
+    <section id="view-MORE" class="tab-view">
+      <!-- Peer Leaderboard -->
+      <div class="card">
+        <div class="card-title"><span>🏆 رتبه‌بندی و لیگ‌ها</span><span class="pill" id="myLeagueTitle">تازه‌کار</span></div>
+        <p style="font-size:11px;color:var(--muted);margin:0 0 8px;">سطوح: تازه‌کار ← برنز ← نقره ← طلا ← کریستال ← الماس</p>
+        <div id="leaderboardList"></div>
+      </div>
+
+      <!-- PRO: Spaced Repetition (1, 3, 6, 12, 30) -->
+      <div class="card pro-card">
+        <div class="card-title"><span>🔁 مرور فاصله‌دار هوشمند (۱، ۳، ۶، ۱۲، ۳۰)</span><span class="pro-tag">PRO</span></div>
+        <div class="grid-2">
+          <input type="text" id="srTopic" placeholder="مبحث یادگرفته‌شده">
+          <button type="button" class="btn btn-pro" onclick="addSpacedTopic()">ثبت برای مرور</button>
+        </div>
+        <div id="srList"></div>
+      </div>
+
+      <!-- PRO: Exam Percentage & Taraz Tracker -->
+      <div class="card pro-card">
+        <div class="card-title"><span>🎯 تراز آزمون و روند درصدها</span><span class="pro-tag">PRO</span></div>
+        <div class="grid-3">
+          <input type="text" id="examTitle" placeholder="نام آزمون">
+          <input type="number" id="examPercent" placeholder="میانگین ٪">
+          <input type="number" id="examTaraz" placeholder="تراز">
+        </div>
+        <button type="button" class="btn btn-pro btn-block" onclick="addExamResult()">ثبت نتیجه آزمون</button>
+        <div id="examList" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Free Tools: Mistake Notebook & Leitner Cards & Countdown -->
+      <div class="card">
+        <div class="card-title"><span>❌ دفتر اشتباهات و کارت یادگیری</span></div>
+        <div class="grid-2">
+          <input type="text" id="mistakeSub" placeholder="درس">
+          <input type="text" id="mistakeNote" placeholder="نکته یا دام تستی">
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" onclick="addMistake()">افزودن به دفتر اشتباهات</button>
+        <div id="mistakeList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⏳ شمارش معکوس کنکور / آزمون</span></div>
+        <div class="grid-2">
+          <input type="date" id="targetExamDate">
+          <button type="button" class="btn btn-primary" onclick="saveExamDate()">ذخیره تاریخ</button>
+        </div>
+        <div id="countdownDisplay" style="text-align:center;font-weight:800;font-size:13px;color:var(--primary);margin-top:4px;"></div>
+      </div>
+
+      <!-- Themes (4 Free + 6 PRO) -->
+      <div class="card">
+        <div class="card-title"><span>🎨 تم‌های ظاهری (۴ رایگان + ۶ PRO)</span></div>
+        <div id="themesGrid" class="grid-2"></div>
+      </div>
+
+      <!-- PRO: Default Start Page -->
+      <div class="card pro-card">
+        <div class="card-title"><span>🚀 انتخاب صفحه شروع برنامه</span><span class="pro-tag">PRO</span></div>
+        <select id="startPageSelect" onchange="changeStartPage(this.value)">
+          <option value="HOME">خانه (HOME)</option>
+          <option value="PLAN">برنامه‌ریز (PLAN)</option>
+          <option value="REPORTS">گزارش‌ها (REPORTS)</option>
+          <option value="JOURNAL">دفتر روزانه (JOURNAL)</option>
+        </select>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <div class="card-title"><span>💾 پشتیبان‌گیری و بازیابی اطلاعات</span></div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-ghost" onclick="downloadBackup()">دانلود پشتیبان JSON</button>
+          <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
+            بازیابی فایل
+            <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)">
+          </label>
+        </div>
+      </div>
+
+      <!-- App Version & Update Check -->
+      <div class="card">
+        <div class="card-title"><span>🔄 نسخه برنامه و بروزرسانی</span><span class="pill">v0.3.0 (Build 3)</span></div>
+        <div id="latestReleaseInfo" style="font-size:12px;color:var(--muted);margin-bottom:8px;">نسخه فعلی به‌روز است.</div>
+        <button type="button" class="btn btn-ghost btn-block" onclick="checkAppUpdates()">بررسی نسخه جدید</button>
+      </div>
+
+      <!-- Admin-Only Release Publisher -->
+      <div id="adminReleasePanel" class="card pro-card" style="display:none;">
+        <div class="card-title"><span>🛡️ پنل مدیر: انتشار بروزرسانی عمومی</span><span class="pro-tag">ADMIN</span></div>
+        <div class="grid-2">
+          <input type="text" id="relVersion" placeholder="نسخه (مثلاً 0.4.0)">
+          <input type="number" id="relBuild" placeholder="شماره ساخت (مثلاً 4)">
+        </div>
+        <input type="text" id="relUrl" placeholder="لینک دانلود مستقیم">
+        <textarea id="relNotes" rows="2" placeholder="توضیحات تغییرات نسخه جدید"></textarea>
+        <button type="button" class="btn btn-pro btn-block" onclick="publishRelease()">📢 انتشار اعلان بروزرسانی</button>
+      </div>
+    </section>
+
+    <!-- ==================== INDEPENDENT GENERAL SYSTEM VIEW ("پلنر") ==================== -->
+    <section id="view-GENERAL" class="tab-view">
+      <div class="gen-space-banner">
+        <div>
+          <strong style="color:var(--primary);display:block;">📅 پلنر • فضای مستقل بزرگسالان و حرفه‌ای</strong>
+          <span style="color:var(--muted);font-size:11px;" id="genAccountTag">حساب پلنر فعال</span>
+        </div>
+        <button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="logoutSystem('general')">خروج پلنر</button>
+      </div>
+
+      <!-- ICON 1 (تمرکز / تقویم پیوست‌ها / بلاک زمانی و عادت‌ها) -->
+      <div id="gen-pane-FOCUS" class="gen-subview active">
+        <div class="adult-kpi-strip">
+          <div class="stat-box"><div class="stat-val" id="genFocusMin">0</div><div class="stat-lbl">دقیقه تمرکز</div></div>
+          <div class="stat-box"><div class="stat-val" id="genGreenDaysCount">0</div><div class="stat-lbl">روز سبز (دارای پیوست)</div></div>
+          <div class="stat-box"><div class="stat-val" id="genProjectCount">0</div><div class="stat-lbl">پروژه / هدف فعال</div></div>
+        </div>
+
+        <!-- Green / Red Activity Calendar (Days with attachment/entry = Green, Other days = Red) -->
+        <div class="card">
+          <div class="cal-header-row">
+            <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:11px;" onclick="changePlannerMonth(-1)">◀ ماه قبل</button>
+            <strong id="plannerMonthTitle" style="font-size:13px;">تقویم وضعیت پیوست‌ها</strong>
+            <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:11px;" onclick="changePlannerMonth(1)">ماه بعد ▶</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+          </div>
+          <div id="plannerCalendarGrid" class="cal-days-grid"></div>
+          <div class="cal-legend">
+            <span><i class="cal-dot-green"></i>روز دارای پیوست / گزارش (سبز)</span>
+            <span><i class="cal-dot-red"></i>روز بدون پیوست (قرمز)</span>
+          </div>
+        </div>
+
+        <!-- Selected Day Attachment & Log Composer -->
+        <div class="card">
+          <div class="card-title">
+            <span>📎 پیوست و گزارش روز انتخاب‌شده (<span id="selectedPlannerDateLabel">امروز</span>)</span>
+            <span class="pill" id="selectedDayStatusPill">بدون پیوست</span>
+          </div>
+          <div class="grid-2">
+            <input type="text" id="genTrackName" placeholder="عنوان کار، جلسه یا پیوست روز">
+            <input type="number" id="genTrackMin" placeholder="مدت (دقیقه)" value="45" min="1">
+          </div>
+          <div class="grid-2">
+            <select id="genTrackCategory">
+              <option value="کار حرفه‌ای و پروژه">کار حرفه‌ای و پروژه</option>
+              <option value="مدیریت زمان و جلسات">مدیریت زمان و جلسات</option>
+              <option value="توسعه مهارت و مطالعه">توسعه مهارت و مطالعه</option>
+              <option value="امور مالی و تصمیم‌گیری">امور مالی و تصمیم‌گیری</option>
+            </select>
+            <input type="text" id="genAttachmentRef" placeholder="پیوست / لینک / شناسه سند (اختیاری)">
+          </div>
+          <input type="text" id="genTrackKeyPoint" placeholder="خروجی، پیوست یا نکته کلیدی این روز">
+          <button type="button" class="btn btn-primary btn-block" onclick="addGeneralFocusSession()">➕ ثبت پیوست و گزارش برای این روز</button>
+
+          <div class="gen-timer-box" style="margin-top:10px;margin-bottom:6px;">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;" id="genTimerStatus">تایمر بلوک کاری عمیق</div>
+            <div class="gen-timer-digits" id="genTimerDisplay">45:00</div>
+            <div class="preset-row">
+              <button type="button" class="preset-chip" onclick="setGenTimerPreset(25)">۲۵ دقیقه</button>
+              <button type="button" class="preset-chip" onclick="setGenTimerPreset(45)">۴۵ دقیقه</button>
+              <button type="button" class="preset-chip" onclick="setGenTimerPreset(60)">۶۰ دقیقه</button>
+              <button type="button" class="preset-chip" onclick="setGenTimerPreset(90)">۹۰ دقیقه</button>
+            </div>
+            <div class="grid-2">
+              <button type="button" id="genStartPauseBtn" class="btn btn-primary" onclick="toggleGenTimer()">▶ شروع تایمر</button>
+              <button type="button" class="btn btn-ghost" onclick="completeGenTimerToLog()">✓ ثبت در روز انتخابی</button>
+            </div>
+          </div>
+
+          <div id="genFocusList" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Daily Non-Negotiables / Adult Habits -->
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ تعهدات روزانه و ریتم اجرایی</span>
+            <button type="button" class="btn btn-ghost" style="padding:4px 8px;font-size:10px;" onclick="resetAllGenHabitsForNewDay()">ریست روز جدید</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="genHabitInput" placeholder="تعهد روزانه (مثلاً: بررسی بودجه و تسویه کارهای اولویت‌دار)" style="margin-bottom:0;flex:1;">
+            <button type="button" class="btn btn-success" onclick="addGeneralHabit()">افزودن</button>
+          </div>
+          <div id="genHabitList" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- ICON 2: Adult Goals, Projects & Priority Matrix (Eisenhower / Milestones) -->
+      <div id="gen-pane-GOALS" class="gen-subview">
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 مدیریت اهداف، پروژه‌ها و ماتریس اولویت</span>
+            <span class="pill">۲ از ۳ • اهداف</span>
+          </div>
+          <div class="grid-2">
+            <input type="text" id="genGoalTitle" placeholder="نام پروژه یا هدف استراتژیک">
+            <select id="genGoalPriority">
+              <option value="فوری و مهم (Q1)">فوری و مهم (Q1)</option>
+              <option value="مهم / غیرفوری (Q2)">مهم / غیرفوری (Q2)</option>
+              <option value="تفویض / پیگیری (Q3)">تفویض / پیگیری (Q3)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <input type="number" id="genGoalProgress" placeholder="درصد پیشرفت (۰ تا ۱۰۰)" min="0" max="100" value="25">
+            <input type="text" id="genGoalNextStep" placeholder="اقدام اجرایی بعدی + ددلاین">
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="addGeneralGoal()">➕ افزودن پروژه به پلنر</button>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="preset-chip" onclick="quickAddGoalTemplate('راه‌اندازی و تحویل فاز عملیاتی پروژه', 35, 'تدوین چک‌لیست نهایی و تست کیفیت', 'فوری و مهم (Q1)')">+ پروژه اجرایی</button>
+            <button type="button" class="preset-chip" onclick="quickAddGoalTemplate('بهینه‌سازی درآمد، پس‌انداز و سرمایه', 20, 'بازبینی گزارش ماهانه و تخصیص بودجه', 'مهم / غیرفوری (Q2)')">+ هدف مالی</button>
+            <button type="button" class="preset-chip" onclick="quickAddGoalTemplate('تسلط بر مهارت تخصصی یا زبان کاری', 30, 'تکمیل ماژول عملی هفته جاری', 'مهم / غیرفوری (Q2)')">+ توسعه تخصصی</button>
+          </div>
+          <div id="genGoalList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- ICON 3: Decision Log, Attachments & Knowledge Vault -->
+      <div id="gen-pane-VAULT" class="gen-subview">
+        <div class="card">
+          <div class="card-title">
+            <span>🗂️ ثبت تصمیم‌ها، پیوست‌ها و آرشیو اجرایی</span>
+            <span class="pill">۳ از ۳ • آرشیو</span>
+          </div>
+          <div class="grid-2">
+            <select id="genNoteTag">
+              <option value="تصمیم استراتژیک">تصمیم استراتژیک</option>
+              <option value="پیوست و مستند">پیوست و مستند</option>
+              <option value="ایده کسب‌وکار">ایده کسب‌وکار</option>
+              <option value="خلاصه جلسه و کتاب">خلاصه جلسه و کتاب</option>
+            </select>
+            <input type="text" id="genNoteTitle" placeholder="عنوان تصمیم یا پیوست">
+          </div>
+          <input type="text" id="genNoteAttachment" placeholder="ارجاع پیوست / لینک / شماره فاکتور یا فایل (اختیاری)">
+          <textarea id="genNoteBody" rows="2" placeholder="شرح تصمیم، دلیل انتخاب، پیوست‌ها یا نتیجه بررسی را بنویسید..."></textarea>
+          <button type="button" class="btn btn-primary btn-block" onclick="addGeneralNote()">💾 ذخیره در آرشیو پلنر</button>
+
+          <input type="text" id="genNoteSearch" placeholder="🔍 جستجو در تصمیم‌ها و پیوست‌ها..." oninput="renderGeneralView()" style="margin-top:10px;margin-bottom:6px;">
+          <div class="gen-filter-row" id="genNoteFilters">
+            <button type="button" class="gen-filter-chip active" data-tag="ALL" onclick="setGenNoteFilter('ALL')">همه</button>
+            <button type="button" class="gen-filter-chip" data-tag="تصمیم استراتژیک" onclick="setGenNoteFilter('تصمیم استراتژیک')">تصمیم استراتژیک</button>
+            <button type="button" class="gen-filter-chip" data-tag="پیوست و مستند" onclick="setGenNoteFilter('پیوست و مستند')">پیوست و مستند</button>
+            <button type="button" class="gen-filter-chip" data-tag="ایده کسب‌وکار" onclick="setGenNoteFilter('ایده کسب‌وکار')">ایده کسب‌وکار</button>
+            <button type="button" class="gen-filter-chip" data-tag="خلاصه جلسه و کتاب" onclick="setGenNoteFilter('خلاصه جلسه و کتاب')">خلاصه جلسه و کتاب</button>
+          </div>
+          <div id="genNoteList" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5-ICON BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item" data-tab="MORE" onclick="switchTab('MORE')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>MORE</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="JOURNAL" onclick="switchTab('JOURNAL')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>JOURNAL</span>
+    </button>
+    <button type="button" class="nav-item home-center active" data-tab="HOME" onclick="switchTab('HOME')">
+      <div class="home-orb">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span>HOME</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="PLAN" onclick="switchTab('PLAN')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>PLAN</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="REPORTS" onclick="switchTab('REPORTS')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>REPORTS</span>
+    </button>
+  </nav>
+</div>
+
+
+  <!-- 3-ICON GENERAL BOTTOM NAVIGATION -->
+  <nav id="genBottomNav" class="gen-bottom-nav">
+    <button type="button" class="gen-nav-btn active" data-gen="FOCUS" onclick="switchGeneralSubTab('FOCUS')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>تمرکز</span>
+    </button>
+    <button type="button" class="gen-nav-btn" data-gen="GOALS" onclick="switchGeneralSubTab('GOALS')">
+      <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      <span>اهداف</span>
+    </button>
+    <button type="button" class="gen-nav-btn" data-gen="VAULT" onclick="switchGeneralSubTab('VAULT')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>یادداشت</span>
+    </button>
+  </nav>
+
+  <!-- PER-SYSTEM EMAIL & PASSWORD GATE MODAL -->
+  <div id="systemAuthModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 id="sysAuthTitle" style="margin:0;font-size:15px;">ورود به سیستم</h3>
+        <button type="button" class="btn btn-ghost" style="padding:4px 10px;" onclick="cancelSystemAuth()">✕</button>
+      </div>
+      <p id="sysAuthDesc" style="font-size:12px;color:var(--muted);margin:0 0 10px;">برای ورود به این سیستم ایمیل و رمز عبور خود را وارد کنید.</p>
+      <input type="email" id="sysAuthEmail" placeholder="ایمیل این سیستم" dir="ltr">
+      <input type="password" id="sysAuthPassword" placeholder="رمز عبور این سیستم (حداقل ۶ کاراکتر)" dir="ltr">
+      <button type="button" class="btn btn-primary btn-block" onclick="submitSystemCredentials()">ورود و تایید حساب</button>
+      <p id="sysAuthMsg" style="color:var(--pro);font-size:11px;text-align:center;margin:8px 0 0;min-height:14px;"></p>
+    </div>
+  </div>
+
+<!-- REST MODAL -->
+<div id="restModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;">☕ تنظیم زمان استراحت</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">پس از پایان زمان استراحت، گوشی هشدار صوتی و لرزشی می‌دهد و تا زدن دکمه «ادامه مطالعه» در استراحت می‌ماند.</p>
+    <button type="button" class="btn btn-pro btn-block" style="margin-bottom:8px;" onclick="startRest(10)">استراحت استاندارد ۱۰ دقیقه‌ای</button>
+    <div style="display:flex;gap:6px;">
+      <input type="number" id="customRestMin" placeholder="زمان دلخواه (دقیقه)" min="1" max="180" style="margin-bottom:0;">
+      <button type="button" class="btn btn-primary" onclick="startRest(parseInt(document.getElementById('customRestMin').value || '5', 10))">شروع</button>
+    </div>
+    <button type="button" class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="closeModal('restModal')">انصراف</button>
+  </div>
+</div>
+
+<!-- FINISH SESSION MODAL -->
+<div id="finishModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;">✅ ثبت گزارش پایان جلسه</h3>
+    <p id="finishSummaryText" style="font-size:12px;color:var(--primary);font-weight:700;margin:0 0 10px;"></p>
+    <label style="font-size:12px;">تعداد تست زده‌شده:</label>
+    <input type="number" id="finTests" value="0" min="0">
+    <label style="font-size:12px;">تعداد سؤال تشریحی:</label>
+    <input type="number" id="finDesc" value="0" min="0">
+    <label style="font-size:12px;">عامل حواس‌پرتی (در صورت وجود):</label>
+    <select id="finDistraction">
+      <option value="بدون حواس‌پرتی">بدون حواس‌پرتی (تمرکز کامل)</option>
+      <option value="گوشی و شبکه‌های اجتماعی">گوشی و شبکه‌های اجتماعی</option>
+      <option value="خستگی یا خواب‌آلودگی">خستگی یا خواب‌آلودگی</option>
+      <option value="سر و صدا و محیط">سر و صدا و محیط</option>
+    </select>
+    <label style="font-size:12px;">یادداشت جلسه:</label>
+    <textarea id="finNote" rows="2" placeholder="خلاصه مباحث مطالعه‌شده یا نکات مهم..."></textarea>
+    <div class="grid-2">
+      <button type="button" class="btn btn-success" onclick="confirmFinishSession()">ثبت نهایی گزارش</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal('finishModal')">بازگشت به تایمر</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">👤 پروفایل کاربری</h3>
+      <button type="button" class="btn btn-ghost" style="padding:4px 10px;" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <div class="stat-box" style="text-align:right;margin-bottom:10px;">
+      <div style="font-weight:900;font-size:15px;" id="profName">کاربر فایو</div>
+      <div style="font-size:12px;color:var(--muted);" id="profEmail">-</div>
+      <div style="font-size:12px;margin-top:4px;" id="profMeta">پایه دوازدهم • تجربی</div>
+      <div style="margin-top:6px;"><span id="profPlanTag" class="badge">نسخه رایگان</span></div>
+    </div>
+
+    <div class="card pro-card" style="padding:10px;">
+      <div style="font-size:12px;font-weight:800;color:var(--pro);margin-bottom:6px;">👑 قابلیت‌های ویژه نسخه PRO:</div>
+      <ul style="margin:0;padding-right:18px;font-size:11px;line-height:1.8;color:var(--text);">
+        <li>تحلیل هوشمند تعادل دروس و شناسایی نقاط ضعف</li>
+        <li>چیدمان خودکار برنامه هفتگی از شنبه تا جمعه</li>
+        <li>ثبت و نمودار روند تراز و درصد آزمون‌ها</li>
+        <li>مرور فاصله‌دار هوشمند (۱، ۳، ۶، ۱۲ و ۳۰ روزه)</li>
+        <li>انتخاب صفحه شروع دلخواه برنامه</li>
+        <li>دسترسی به ۶ تم اختصاصی PRO</li>
+      </ul>
+      <div id="proActivateBox" style="margin-top:8px;">
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="proCodeInput" placeholder="کد فعال‌سازی PRO" style="margin-bottom:0;">
+          <button type="button" class="btn btn-pro" onclick="activateProCode()">فعال‌سازی</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">خروج از حساب کاربری</button>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIG & SUPABASE NATIVE CLIENT ====================
+const SUPABASE_URL = 'https://aonvumvudxtxjplrqbqu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gA3uiitTjZrU5ApQRjYxOQ_N9oLJqlN';
+const ADMIN_EMAIL = 'abwalfzls2@gmail.com';
+const APP_VERSION = '0.3.0';
+const APP_BUILD = 3;
+
+const WEEK_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+const LEAGUES = [
+  { name: 'تازه‌کار', min: 0, icon: '🌱' },
+  { name: 'برنز', min: 300, icon: '🥉' },
+  { name: 'نقره', min: 900, icon: '🥈' },
+  { name: 'طلا', min: 2000, icon: '🥇' },
+  { name: 'کریستال', min: 4000, icon: '💎' },
+  { name: 'الماس', min: 7500, icon: '👑' }
+];
+
+const THEMES = [
+  { id: 'midnight', name: 'آبی نیمه‌شب', pro: false },
+  { id: 'emerald', name: 'سبز زمردی', pro: false },
+  { id: 'daylight', name: 'روشن روز', pro: false },
+  { id: 'sand', name: 'کرم کاغذی', pro: false },
+  { id: 'royal_gold', name: 'طلای سلطنتی', pro: true },
+  { id: 'cyber_violet', name: 'بنفش سایبری', pro: true },
+  { id: 'crimson_obsidian', name: 'یاقوت تیره', pro: true },
+  { id: 'ocean_abyss', name: 'اعماق اقیانوس', pro: true },
+  { id: 'aurora_mint', name: 'شفق نعنایی', pro: true },
+  { id: 'amoled_pure', name: 'مشکی مطلق AMOLED', pro: true }
+];
+
+const DEFAULT_SUBJECTS = ['زیست‌شناسی', 'فیزیک', 'شیمی', 'ریاضی', 'ادبیات فارسی', 'عربی', 'دینی', 'زبان انگلیسی'];
+
+// ==================== STATE ====================
+let state = {
+  user: null,
+  studentAuth: null,
+  generalAuth: null,
+  activeSystem: 'student',
+  generalSubTab: 'FOCUS',
+  isPro: false,
+  isAdmin: false,
+  theme: 'midnight',
+  startPage: 'HOME',
+  subjects: [...DEFAULT_SUBJECTS],
+  sessions: [],
+  plans: [],
+  journals: [],
+  spaced: [],
+  exams: [],
+  mistakes: [],
+  examDate: '',
+  offlineQueue: [],
+  generalData: {
+    focusSessions: [],
+    habits: [],
+    goals: [],
+    notes: []
+  },
+  timer: {
+    status: 'idle', // idle | running | resting
+    subject: '',
+    startTs: 0,
+    accumulatedMs: 0,
+    restStartTs: 0,
+    restDurationMs: 0
+  },
+  reportPeriod: 'daily'
+};
+
+let authMode = 'login';
+let timerInterval = null;
+let alarmInterval = null;
+let audioCtx = null;
+
+// ==================== STORAGE ====================
+
+// ==================== DATA PROTECTION & INTEGRITY SAFEGUARDS ====================
+const FAYO_SAFETY_BACKUP_KEY = 'fayo_safety_snapshot_v3';
+
+function createSafetySnapshot() {
+  try {
+    const hasMeaningfulData =
+      (state.sessions && state.sessions.length > 0) ||
+      (state.plans && state.plans.length > 0) ||
+      (state.journals && state.journals.length > 0) ||
+      (state.mistakes && state.mistakes.length > 0) ||
+      (state.spaced && state.spaced.length > 0) ||
+      (state.exams && state.exams.length > 0) ||
+      ((state.generalData?.focusSessions?.length || 0) > 0) ||
+      ((state.generalData?.goals?.length || 0) > 0) ||
+      ((state.generalData?.notes?.length || 0) > 0) ||
+      ((state.generalData?.habits?.length || 0) > 0);
+    if (hasMeaningfulData) {
+      localStorage.setItem(FAYO_SAFETY_BACKUP_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        sessions: state.sessions || [],
+        plans: state.plans || [],
+        journals: state.journals || [],
+        spaced: state.spaced || [],
+        exams: state.exams || [],
+        mistakes: state.mistakes || [],
+        subjects: state.subjects || DEFAULT_SUBJECTS,
+        examDate: state.examDate || '',
+        generalData: state.generalData || { focusSessions: [], habits: [], goals: [], notes: [] },
+        isPro: Boolean(state.isPro),
+        theme: state.theme || 'midnight',
+        startPage: state.startPage || 'HOME'
+      }));
+    }
+  } catch (e) {}
+}
+
+function recoverFromSafetySnapshotIfNeeded() {
+  try {
+    const snapRaw = localStorage.getItem(FAYO_SAFETY_BACKUP_KEY);
+    if (!snapRaw) return;
+    const snap = JSON.parse(snapRaw);
+    if (!snap || typeof snap !== 'object') return;
+    if ((!state.sessions || state.sessions.length === 0) && Array.isArray(snap.sessions) && snap.sessions.length > 0) {
+      state.sessions = snap.sessions;
+    }
+    if ((!state.plans || state.plans.length === 0) && Array.isArray(snap.plans) && snap.plans.length > 0) {
+      state.plans = snap.plans;
+    }
+    if ((!state.journals || state.journals.length === 0) && Array.isArray(snap.journals) && snap.journals.length > 0) {
+      state.journals = snap.journals;
+    }
+    if ((!state.mistakes || state.mistakes.length === 0) && Array.isArray(snap.mistakes) && snap.mistakes.length > 0) {
+      state.mistakes = snap.mistakes;
+    }
+    if ((!state.spaced || state.spaced.length === 0) && Array.isArray(snap.spaced) && snap.spaced.length > 0) {
+      state.spaced = snap.spaced;
+    }
+    if ((!state.exams || state.exams.length === 0) && Array.isArray(snap.exams) && snap.exams.length > 0) {
+      state.exams = snap.exams;
+    }
+    if (snap.generalData) {
+      state.generalData = state.generalData || { focusSessions: [], habits: [], goals: [], notes: [] };
+      if (!state.generalData.focusSessions?.length && snap.generalData.focusSessions?.length) {
+        state.generalData.focusSessions = snap.generalData.focusSessions;
+      }
+      if (!state.generalData.habits?.length && snap.generalData.habits?.length) {
+        state.generalData.habits = snap.generalData.habits;
+      }
+      if (!state.generalData.goals?.length && snap.generalData.goals?.length) {
+        state.generalData.goals = snap.generalData.goals;
+      }
+      if (!state.generalData.notes?.length && snap.generalData.notes?.length) {
+        state.generalData.notes = snap.generalData.notes;
+      }
+    }
+    if (!state.isPro && snap.isPro) state.isPro = true;
+    if (!state.examDate && snap.examDate) state.examDate = snap.examDate;
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('fayo_state_v3');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...state,
+        ...parsed,
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : state.sessions,
+        plans: Array.isArray(parsed.plans) ? parsed.plans : state.plans,
+        journals: Array.isArray(parsed.journals) ? parsed.journals : state.journals,
+        spaced: Array.isArray(parsed.spaced) ? parsed.spaced : state.spaced,
+        exams: Array.isArray(parsed.exams) ? parsed.exams : state.exams,
+        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : state.mistakes,
+        subjects: (Array.isArray(parsed.subjects) && parsed.subjects.length) ? parsed.subjects : [...DEFAULT_SUBJECTS],
+        offlineQueue: Array.isArray(parsed.offlineQueue) ? parsed.offlineQueue : state.offlineQueue,
+        timer: { ...state.timer, ...(parsed.timer || {}) },
+        generalData: {
+          focusSessions: parsed.generalData?.focusSessions || [],
+          habits: parsed.generalData?.habits || [],
+          goals: parsed.generalData?.goals || [],
+          notes: parsed.generalData?.notes || []
+        }
+      };
+    }
+  } catch (e) {}
+  recoverFromSafetySnapshotIfNeeded();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('fayo_state_v3', JSON.stringify(state));
+    createSafetySnapshot();
+  } catch (e) {}
+}
+
+// ==================== SUPABASE HELPERS (TIMEOUT + HYBRID FALLBACK) ====================
+async function sbFetch(path, options = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + (state.user?.access_token || SUPABASE_KEY),
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    };
+    const res = await fetch(SUPABASE_URL + path, { ...options, headers, signal: controller.signal });
+    clearTimeout(id);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    clearTimeout(id);
+    return { ok: false, networkError: true, error: err.message };
+  }
+}
+
+function translateAuthError(msg) {
+  if (!msg) return 'اتصال به سرور ممکن نشد؛ ورود محلی فعال شد.';
+  const m = msg.toLowerCase();
+  if (m.includes('invalid login')) return 'ایمیل یا رمز عبور اشتباه است.';
+  if (m.includes('already registered')) return 'این ایمیل قبلاً ثبت شده است.';
+  if (m.includes('password')) return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+  if (m.includes('email')) return 'فرمت ایمیل وارد شده معتبر نیست.';
+  return msg;
+}
+
+// ==================== AUTH FLOW ====================
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('regFields').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('authModeLoginBtn').className = mode === 'login' ? 'btn btn-primary' : 'btn btn-ghost';
+  document.getElementById('authModeRegBtn').className = mode === 'register' ? 'btn btn-primary' : 'btn btn-ghost';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'ورود به فایو' : 'ساخت حساب و ورود';
+  document.getElementById('authMsg').textContent = '';
+}
+
+async function handleAuthSubmit() {
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const password = document.getElementById('authPassword').value;
+  const name = document.getElementById('authName').value.trim() || email.split('@')[0] || 'دانش‌آموز فایو';
+  const grade = document.getElementById('authGrade').value;
+  const major = document.getElementById('authMajor').value;
+  const msgEl = document.getElementById('authMsg');
+
+  if (!email || !password) {
+    msgEl.textContent = 'لطفاً ایمیل و رمز عبور را وارد کنید.';
+    return;
+  }
+  msgEl.textContent = 'در حال اتصال...';
+
+  const endpoint = authMode === 'login' ? '/auth/v1/token?grant_type=password' : '/auth/v1/signup';
+  const payload = authMode === 'login'
+    ? { email, password }
+    : { email, password, data: { full_name: name, grade, major } };
+
+  const res = await sbFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }, 4500);
+
+  if (res.ok && (res.data.user || res.data.access_token)) {
+    const u = res.data.user || { email };
+    completeLogin({
+      id: u.id || ('local-' + email),
+      email,
+      name: u.user_metadata?.full_name || name,
+      grade: u.user_metadata?.grade || grade,
+      major: u.user_metadata?.major || major,
+      access_token: res.data.access_token || '',
+      offline: false
+    });
+    return;
+  }
+
+  // If network/national-net blocks Supabase, create/login local persistent account seamlessly
+  if (res.networkError || res.status >= 500 || res.status === 0) {
+    const localUsers = JSON.parse(localStorage.getItem('fayo_local_accounts') || '{}');
+    if (authMode === 'login' && localUsers[email] && localUsers[email].password !== password) {
+      msgEl.textContent = 'رمز عبور وارد شده نادرست است.';
+      return;
+    }
+    const acc = localUsers[email] || { email, password, name, grade, major };
+    localUsers[email] = acc;
+    localStorage.setItem('fayo_local_accounts', JSON.stringify(localUsers));
+    completeLogin({
+      id: 'local-' + email,
+      email: acc.email,
+      name: acc.name,
+      grade: acc.grade,
+      major: acc.major,
+      offline: true
+    });
+    showToast('ورود هوشمند محلی انجام شد (آماده همگام‌سازی)');
+    return;
+  }
+
+  msgEl.textContent = translateAuthError(res.data?.error_description || res.data?.msg || res.data?.message);
+}
+
+function enterOfflineMode() {
+  const email = document.getElementById('authEmail').value.trim().toLowerCase() || 'offline@fayo.local';
+  const name = document.getElementById('authName').value.trim() || 'کاربر آفلاین فایو';
+  completeLogin({
+    id: 'local-' + email,
+    email,
+    name,
+    grade: document.getElementById('authGrade').value || 'دوازدهم',
+    major: document.getElementById('authMajor').value || 'تجربی',
+    offline: true
+  });
+  showToast('وارد حالت آفلاین شدید');
+}
+
+function completeLogin(userObj) {
+  state.user = userObj;
+  state.studentAuth = { email: userObj.email, password: userObj.password || '' };
+  state.activeSystem = 'student';
+  state.isAdmin = (userObj.email === ADMIN_EMAIL);
+  if (state.isAdmin) state.isPro = true;
+  saveState();
+  document.getElementById('authScreen').style.display = 'none';
+  initAppUI();
+  recordInstallAndPresence();
+}
+
+function logoutUser() {
+  state.user = null;
+  state.studentAuth = null;
+  saveState();
+  closeModal('profileModal');
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+function logoutSystem(sys) {
+  if (sys === 'general') {
+    state.generalAuth = null;
+    saveState();
+    switchSystemMode('student');
+    showToast('از حساب سیستم عمومی خارج شدید');
+  } else {
+    logoutUser();
+  }
+}
+
+// ==================== APP INIT & NAVIGATION ====================
+function initAppUI() {
+  document.body.setAttribute('data-theme', state.theme || 'midnight');
+  const planBadge = document.getElementById('planBadge');
+  if (state.isPro) {
+    planBadge.textContent = '👑 PRO';
+    planBadge.classList.add('pro');
+  } else {
+    planBadge.textContent = 'نسخه رایگان';
+    planBadge.classList.remove('pro');
+  }
+
+  document.getElementById('installStatBadge').style.display = state.isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('adminReleasePanel').style.display = state.isAdmin ? 'block' : 'none';
+  document.getElementById('proActivateBox').style.display = state.isPro ? 'none' : 'block';
+
+  document.getElementById('profName').textContent = state.user?.name || 'کاربر فایو';
+  document.getElementById('profEmail').textContent = state.user?.email || '-';
+  document.getElementById('profMeta').textContent = `پایه ${state.user?.grade || 'دوازدهم'} • رشته ${state.user?.major || 'تجربی'}`;
+  document.getElementById('profPlanTag').textContent = state.isPro ? '👑 اشتراک ویژه PRO فعال' : 'نسخه رایگان';
+  document.getElementById('profPlanTag').className = state.isPro ? 'badge pro' : 'badge';
+
+  document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('fa-IR');
+  document.getElementById('startPageSelect').value = state.startPage || 'HOME';
+
+  renderSubjectsDropdowns();
+  restoreTimerState();
+  renderAllViews();
+
+  if (state.isPro && state.startPage && state.startPage !== 'HOME') {
+    switchTab(state.startPage);
+  }
+}
+
+let pendingSystemTarget = null;
+
+function hasSystemAuth(mode) {
+  if (mode === 'general') return !!(state.generalAuth && state.generalAuth.email && state.generalAuth.password);
+  return !!(state.studentAuth && state.studentAuth.email && state.studentAuth.password);
+}
+
+function openSystemAuthModal(mode) {
+  pendingSystemTarget = mode;
+  document.getElementById('sysAuthTitle').textContent = mode === 'general'
+    ? '🌐 ورود به سیستم عمومی'
+    : '🎓 ورود به سیستم دانش‌آموزی';
+  document.getElementById('sysAuthDesc').textContent = mode === 'general'
+    ? 'برای ورود به سیستم عمومی، ابتدا ایمیل و رمز عبور خود را وارد کنید.'
+    : 'برای ورود به سیستم دانش‌آموزی، ابتدا ایمیل و رمز عبور خود را وارد کنید.';
+  document.getElementById('sysAuthEmail').value = '';
+  document.getElementById('sysAuthPassword').value = '';
+  document.getElementById('sysAuthMsg').textContent = '';
+  document.getElementById('systemAuthModal').classList.add('open');
+}
+
+function cancelSystemAuth() {
+  pendingSystemTarget = null;
+  closeModal('systemAuthModal');
+}
+
+function submitSystemCredentials() {
+  const email = document.getElementById('sysAuthEmail').value.trim().toLowerCase();
+  const password = document.getElementById('sysAuthPassword').value;
+  const msgEl = document.getElementById('sysAuthMsg');
+  if (!email || !email.includes('@')) {
+    msgEl.textContent = 'لطفاً یک ایمیل معتبر وارد کنید.';
+    return;
+  }
+  if (!password || password.length < 6) {
+    msgEl.textContent = 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+    return;
+  }
+  if (pendingSystemTarget === 'general') {
+    state.generalAuth = { email, password };
+    saveState();
+    closeModal('systemAuthModal');
+    activateGeneralSpace();
+    showToast('ورود به سیستم عمومی انجام شد');
+  } else if (pendingSystemTarget === 'student') {
+    state.studentAuth = { email, password };
+    if (!state.user) {
+      state.user = {
+        id: 'local-' + email,
+        email,
+        name: email.split('@')[0] || 'کاربر فایو',
+        grade: 'دوازدهم',
+        major: 'تجربی',
+        offline: true
+      };
+    }
+    saveState();
+    closeModal('systemAuthModal');
+    activateStudentSpace('HOME');
+    showToast('ورود به سیستم دانش‌آموزی انجام شد');
+  }
+  pendingSystemTarget = null;
+}
+
+function applySpaceChrome(isGeneral) {
+  document.body.classList.toggle('general-space', isGeneral);
+  document.body.classList.toggle('general-authenticated', isGeneral && hasSystemAuth('general'));
+  const leagueBadge = document.getElementById('leagueBadge');
+  if (leagueBadge) {
+    leagueBadge.style.display = isGeneral ? 'none' : 'inline-flex';
+  }
+  const titleEl = document.querySelector('.top-bar strong');
+  if (titleEl) {
+    titleEl.textContent = isGeneral ? 'فایو • پلنر' : 'فایو';
+  }
+  updateSystemSwitcherUI(isGeneral ? 'general' : 'student');
+}
+
+function updateSystemSwitcherUI(activeMode) {
+  const labelEl = document.getElementById('activeSystemLabel');
+  const stuBtn = document.getElementById('studentModeBtn');
+  const genBtn = document.getElementById('generalModeBtn');
+  if (activeMode === 'general') {
+    if (labelEl) labelEl.textContent = '🌐 پلنر (سیستم عمومی)';
+    if (genBtn) genBtn.classList.add('active');
+    if (stuBtn) stuBtn.classList.remove('active');
+  } else {
+    if (labelEl) labelEl.textContent = '🎓 سیستم دانش‌آموزی';
+    if (stuBtn) stuBtn.classList.add('active');
+    if (genBtn) genBtn.classList.remove('active');
+  }
+}
+
+function toggleSystemDropdown(ev) {
+  if (ev) ev.stopPropagation();
+  const wrap = document.getElementById('systemPickerWrap');
+  if (wrap) wrap.classList.toggle('open');
+}
+
+function closeSystemDropdown() {
+  const wrap = document.getElementById('systemPickerWrap');
+  if (wrap) wrap.classList.remove('open');
+}
+
+function selectSystemFromMenu(mode) {
+  closeSystemDropdown();
+  switchSystemMode(mode);
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('systemPickerWrap');
+  if (wrap && !wrap.contains(e.target)) {
+    wrap.classList.remove('open');
+  }
+});
+
+function activateGeneralSpace() {
+  state.activeSystem = 'general';
+  saveState();
+  updateSystemSwitcherUI('general');
+  applySpaceChrome(true);
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-GENERAL').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  switchGeneralSubTab(state.generalSubTab || 'FOCUS');
+  renderGeneralView();
+}
+
+function activateStudentSpace(tab = 'HOME') {
+  state.activeSystem = 'student';
+  saveState();
+  updateSystemSwitcherUI('student');
+  applySpaceChrome(false);
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const view = document.getElementById('view-' + tab);
+  if (view) view.classList.add('active');
+  const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  renderAllViews();
+}
+
+function switchSystemMode(mode) {
+  if (mode === 'general') {
+    if (!hasSystemAuth('general')) {
+      openSystemAuthModal('general');
+      return;
+    }
+    activateGeneralSpace();
+  } else {
+    if (!hasSystemAuth('student')) {
+      openSystemAuthModal('student');
+      return;
+    }
+    activateStudentSpace('HOME');
+  }
+}
+
+function switchGeneralSubTab(subTab) {
+  state.generalSubTab = subTab;
+  saveState();
+  document.querySelectorAll('.gen-subview').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.gen-nav-btn').forEach(btn => btn.classList.remove('active'));
+  const targetPane = document.getElementById('gen-pane-' + subTab);
+  if (targetPane) targetPane.classList.add('active');
+  const targetBtn = document.querySelector(`.gen-nav-btn[data-gen="${subTab}"]`);
+  if (targetBtn) targetBtn.classList.add('active');
+}
+
+function switchTab(tab) {
+  if (!hasSystemAuth('student')) {
+    openSystemAuthModal('student');
+    return;
+  }
+  activateStudentSpace(tab);
+}
+
+// ==================== SUBJECTS ====================
+function renderSubjectsDropdowns() {
+  const selects = ['subjectSelect', 'planSubject'];
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = id === 'subjectSelect'
+      ? '<option value="">-- انتخاب اجباری درس پیش از شروع --</option>'
+      : '';
+    state.subjects.forEach(sub => {
+      const opt = document.createElement('option');
+      opt.value = sub;
+      opt.textContent = sub;
+      sel.appendChild(opt);
+    });
+    if (state.timer.subject && id === 'subjectSelect') sel.value = state.timer.subject;
+    else if (prev) sel.value = prev;
+  });
+}
+
+function toggleAddSubjectBox() {
+  const box = document.getElementById('customSubjectBox');
+  box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function addCustomSubject() {
+  const inp = document.getElementById('customSubjectInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (!state.subjects.includes(name)) {
+    state.subjects.push(name);
+    saveState();
+  }
+  renderSubjectsDropdowns();
+  document.getElementById('subjectSelect').value = name;
+  onSubjectSelectChange();
+  inp.value = '';
+  document.getElementById('customSubjectBox').style.display = 'none';
+  showToast(`درس «${name}» اضافه و انتخاب شد`);
+}
+
+function onSubjectSelectChange() {
+  const val = document.getElementById('subjectSelect').value;
+  state.timer.subject = val;
+  document.getElementById('activeSubjectLabel').textContent = val || 'درسی انتخاب نشده';
+  saveState();
+}
+
+// ==================== TIMESTAMP-BASED TIMER & REST ALARM ====================
+function formatHMS(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+function formatMS(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function getCurrentStudyMs() {
+  if (state.timer.status === 'running') {
+    return state.timer.accumulatedMs + (Date.now() - state.timer.startTs);
+  }
+  return state.timer.accumulatedMs;
+}
+
+function startStudyTimer() {
+  const sub = document.getElementById('subjectSelect').value;
+  if (!sub) {
+    showToast('ابتدا درس مورد نظر را انتخاب یا وارد کنید!');
+    document.getElementById('subjectSelect').focus();
+    return;
+  }
+  state.timer.subject = sub;
+  state.timer.status = 'running';
+  state.timer.startTs = Date.now();
+  saveState();
+  restoreTimerState();
+}
+
+function openRestModal() {
+  document.getElementById('restModal').classList.add('open');
+}
+
+function startRest(minutes) {
+  const mins = Math.max(1, minutes || 10);
+  if (state.timer.status === 'running') {
+    state.timer.accumulatedMs += (Date.now() - state.timer.startTs);
+  }
+  state.timer.status = 'resting';
+  state.timer.restStartTs = Date.now();
+  state.timer.restDurationMs = mins * 60 * 1000;
+  saveState();
+  closeModal('restModal');
+  restoreTimerState();
+  showToast(`استراحت ${mins} دقیقه‌ای شروع شد`);
+}
+
+function triggerRestAlarm() {
+  if (alarmInterval) return;
+  const playBeep = () => {
+    try {
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.25);
+    } catch (e) {}
+  };
+  playBeep();
+  alarmInterval = setInterval(playBeep, 2500);
+}
+
+function stopRestAlarm() {
+  if (alarmInterval) {
+    clearInterval(alarmInterval);
+    alarmInterval = null;
+  }
+  try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+}
+
+function resumeFromRest() {
+  stopRestAlarm();
+  state.timer.status = 'running';
+  state.timer.startTs = Date.now();
+  saveState();
+  restoreTimerState();
+  showToast('مطالعه ادامه یافت');
+}
+
+function openFinishModal() {
+  const elapsedMs = getCurrentStudyMs();
+  const mins = Math.max(1, Math.round(elapsedMs / 60000));
+  document.getElementById('finishSummaryText').textContent =
+    `درس: ${state.timer.subject} | مدت ثبت‌شده: ${mins} دقیقه (${formatHMS(elapsedMs)})`;
+  document.getElementById('finishModal').classList.add('open');
+}
+
+function confirmFinishSession() {
+  const elapsedMs = getCurrentStudyMs();
+  const minutes = Math.max(1, Math.round(elapsedMs / 60000));
+  const tests = Math.max(0, parseInt(document.getElementById('finTests').value || '0', 10));
+  const descriptive = Math.max(0, parseInt(document.getElementById('finDesc').value || '0', 10));
+  const distraction = document.getElementById('finDistraction').value;
+  const note = document.getElementById('finNote').value.trim();
+
+  const xpEarned = minutes * 2 + tests * 3 + descriptive * 4;
+  const session = {
+    id: 's_' + Date.now(),
+    subject: state.timer.subject,
+    minutes,
+    tests,
+    descriptive,
+    distraction,
+    note,
+    xp: xpEarned,
+    date: new Date().toISOString().slice(0, 10),
+    createdAt: Date.now()
+  };
+
+  state.sessions.unshift(session);
+  state.offlineQueue.push(session);
+  state.timer = { status: 'idle', subject: state.timer.subject, startTs: 0, accumulatedMs: 0, restStartTs: 0, restDurationMs: 0 };
+  saveState();
+
+  document.getElementById('finTests').value = '0';
+  document.getElementById('finDesc').value = '0';
+  document.getElementById('finNote').value = '';
+  closeModal('finishModal');
+  restoreTimerState();
+  renderAllViews();
+  syncOfflineQueue();
+  showToast(`گزارش ثبت شد (+${xpEarned} XP)`);
+}
+
+function restoreTimerState() {
+  if (timerInterval) clearInterval(timerInterval);
+  const circle = document.getElementById('timerCircle');
+  const startBtn = document.getElementById('centerStartBtn');
+  const runCtrl = document.getElementById('runningControls');
+  const restCtrl = document.getElementById('restingControls');
+  const stateTxt = document.getElementById('timerStateText');
+  const subSel = document.getElementById('subjectSelect');
+
+  if (state.timer.subject) {
+    subSel.value = state.timer.subject;
+    document.getElementById('activeSubjectLabel').textContent = state.timer.subject;
+  }
+
+  const tick = () => {
+    const t = state.timer;
+    document.getElementById('timerDisplay').textContent = formatHMS(getCurrentStudyMs());
+
+    if (t.status === 'idle') {
+      circle.className = 'timer-circle';
+      stateTxt.textContent = 'آماده شروع';
+      startBtn.style.display = 'inline-block';
+      runCtrl.style.display = 'none';
+      restCtrl.style.display = 'none';
+      subSel.disabled = false;
+      stopRestAlarm();
+    } else if (t.status === 'running') {
+      circle.className = 'timer-circle running';
+      stateTxt.textContent = 'در حال مطالعه...';
+      startBtn.style.display = 'none';
+      runCtrl.style.display = 'grid';
+      restCtrl.style.display = 'none';
+      subSel.disabled = true;
+      stopRestAlarm();
+    } else if (t.status === 'resting') {
+      circle.className = 'timer-circle resting';
+      stateTxt.textContent = 'توقف / استراحت';
+      startBtn.style.display = 'none';
+      runCtrl.style.display = 'none';
+      restCtrl.style.display = 'block';
+      subSel.disabled = true;
+
+      const passed = Date.now() - t.restStartTs;
+      const remain = t.restDurationMs - passed;
+      if (remain > 0) {
+        document.getElementById('restStatusLabel').textContent = 'زمان باقی‌مانده استراحت:';
+        document.getElementById('restTimerDisplay').textContent = formatMS(remain);
+        document.getElementById('restOvertimeNote').textContent = 'با پایان زمان، هشدار فعال می‌شود';
+      } else {
+        const extra = Math.abs(remain);
+        document.getElementById('restStatusLabel').textContent = '⏰ زمان استراحت تمام شد! (زمان اضافه)';
+        document.getElementById('restTimerDisplay').textContent = '+' + formatMS(extra);
+        document.getElementById('restOvertimeNote').textContent = 'برای ادامه مطالعه دکمه زیر را بزنید';
+        triggerRestAlarm();
+      }
+    }
+  };
+
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+// ==================== SYNC & METRICS ====================
+async function syncOfflineQueue() {
+  const badge = document.getElementById('syncStatusBadge');
+  if (!state.offlineQueue.length) {
+    badge.textContent = '☁️ همگام';
+    return;
+  }
+  badge.textContent = `⏳ صف: ${state.offlineQueue.length}`;
+  if (!state.user || state.user.offline) return;
+
+  const res = await sbFetch('/rest/v1/study_sessions', {
+    method: 'POST',
+    headers: { 'Prefer': 'return=minimal' },
+    body: JSON.stringify(state.offlineQueue.map(s => ({
+      user_email: state.user.email,
+      subject: s.subject,
+      minutes: s.minutes,
+      tests: s.tests,
+      descriptive: s.descriptive,
+      note: s.note,
+      study_date: s.date
+    })))
+  }, 4000);
+
+  if (res.ok) {
+    state.offlineQueue = [];
+    saveState();
+    badge.textContent = '☁️ همگام شد';
+  }
+}
+
+async function recordInstallAndPresence() {
+  let installs = parseInt(localStorage.getItem('fayo_install_count') || '1', 10);
+  if (!localStorage.getItem('fayo_device_counted')) {
+    installs += 1;
+    localStorage.setItem('fayo_device_counted', '1');
+    localStorage.setItem('fayo_install_count', String(installs));
+  }
+  document.getElementById('installCount').textContent = installs;
+
+  const res = await sbFetch('/rest/v1/rpc/fayo_v3_app_status', {
+    method: 'POST',
+    body: JSON.stringify({ p_email: state.user?.email || '' })
+  }, 3500);
+
+  if (res.ok && res.data) {
+    if (res.data.online_count) document.getElementById('onlineCount').textContent = res.data.online_count;
+    if (res.data.install_count) document.getElementById('installCount').textContent = res.data.install_count;
+  }
+}
+
+// ==================== RENDER VIEWS ====================
+function getTotalXP() {
+  return state.sessions.reduce((acc, s) => acc + (s.xp || s.minutes * 2), 0);
+}
+
+function getCurrentLeague(xp) {
+  let current = LEAGUES[0];
+  for (const l of LEAGUES) {
+    if (xp >= l.min) current = l;
+  }
+  return current;
+}
+
+function getPersianWeekday(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const map = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+  return map[d.getDay()];
+}
+
+function renderAllViews() {
+  const xp = getTotalXP();
+  const league = getCurrentLeague(xp);
+  document.getElementById('leagueBadge').textContent = `${league.icon} ${league.name} • ${xp} XP`;
+  document.getElementById('myLeagueTitle').textContent = `${league.icon} لیگ ${league.name}`;
+
+  // Today stats
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todaySessions = state.sessions.filter(s => s.date === todayStr);
+  document.getElementById('todayMinutes').textContent = todaySessions.reduce((a, b) => a + b.minutes, 0);
+  document.getElementById('todayTests').textContent = todaySessions.reduce((a, b) => a + b.tests, 0);
+  document.getElementById('todayDesc').textContent = todaySessions.reduce((a, b) => a + b.descriptive, 0);
+
+  // Recent sessions
+  const recentEl = document.getElementById('recentSessionsList');
+  if (!state.sessions.length) {
+    recentEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">هنوز جلسه‌ای ثبت نشده است.</div>';
+  } else {
+    recentEl.innerHTML = state.sessions.slice(0, 5).map(s => `
+      <div class="list-row">
+        <div>
+          <strong>${s.subject}</strong>
+          <div style="font-size:11px;color:var(--muted);">${s.date} • ${s.tests} تست • ${s.descriptive} تشریحی</div>
+        </div>
+        <span class="pill">${s.minutes} دقیقه</span>
+      </div>
+    `).join('');
+  }
+
+  renderPlanView();
+  renderReportsView();
+  renderJournalView();
+  renderMoreView();
+}
+
+// ==================== PLAN VIEW ====================
+function addPlanTask() {
+  const day = document.getElementById('planDay').value;
+  const subject = document.getElementById('planSubject').value;
+  const topic = document.getElementById('planTopic').value.trim() || 'مطالعه و تست';
+  const targetMin = parseInt(document.getElementById('planTargetMin').value || '60', 10);
+  state.plans.push({ id: 'p_' + Date.now(), day, subject, topic, targetMin, done: false });
+  saveState();
+  document.getElementById('planTopic').value = '';
+  renderPlanView();
+  showToast('به برنامه هفتگی اضافه شد');
+}
+
+function togglePlanDone(id) {
+  const item = state.plans.find(p => p.id === id);
+  if (item) {
+    item.done = !item.done;
+    saveState();
+    renderPlanView();
+  }
+}
+
+function runProAutoPlan() {
+  if (!state.isPro) {
+    showToast('این قابلیت مخصوص نسخه PRO است');
+    return;
+  }
+  const totals = {};
+  state.subjects.forEach(s => totals[s] = 0);
+  state.sessions.forEach(s => totals[s.subject] = (totals[s.subject] || 0) + s.minutes);
+  const sorted = Object.keys(totals).sort((a, b) => totals[a] - totals[b]);
+
+  WEEK_DAYS.forEach((day, idx) => {
+    const sub = sorted[idx % sorted.length];
+    state.plans.push({ id: 'auto_' + Date.now() + idx, day, subject: sub, topic: 'مرور و تست جبرانی هوشمند', targetMin: 75, done: false });
+  });
+  saveState();
+  renderPlanView();
+  showToast('برنامه هفتگی خودکار از شنبه تا جمعه چیده شد');
+}
+
+function renderPlanView() {
+  const container = document.getElementById('weeklyPlanContainer');
+  container.innerHTML = WEEK_DAYS.map(day => {
+    const items = state.plans.filter(p => p.day === day);
+    return `
+      <div class="card" style="padding:10px 12px;">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>${day}</span>
+          <span class="pill">${items.length} برنامه</span>
+        </div>
+        ${items.length ? items.map(it => `
+          <div class="list-row" style="opacity:${it.done ? 0.55 : 1};">
+            <div onclick="togglePlanDone('${it.id}')" style="cursor:pointer;flex:1;">
+              ${it.done ? '✅' : '⬜'} <strong>${it.subject}</strong> — ${it.topic}
+            </div>
+            <span class="pill">${it.targetMin} د</span>
+          </div>
+        `).join('') : '<div style="font-size:11px;color:var(--muted);">برنامه‌ای ثبت نشده</div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== REPORTS VIEW ====================
+function setReportPeriod(period) {
+  state.reportPeriod = period;
+  document.querySelectorAll('.report-period-btn').forEach(btn => {
+    btn.className = btn.dataset.period === period ? 'btn btn-primary report-period-btn' : 'btn btn-ghost report-period-btn';
+  });
+  renderReportsView();
+}
+
+function getFilteredSessions() {
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  return state.sessions.filter(s => {
+    if (state.reportPeriod === 'daily') return s.date === todayStr;
+    const diffDays = (now - new Date(s.date + 'T12:00:00')) / 86400000;
+    if (state.reportPeriod === 'weekly') return diffDays <= 7;
+    if (state.reportPeriod === 'monthly') return diffDays <= 30;
+    return diffDays <= 365;
+  });
+}
+
+function renderReportsView() {
+  const list = getFilteredSessions();
+  const totalMin = list.reduce((a, b) => a + b.minutes, 0);
+  document.getElementById('repTotalHours').textContent = (totalMin / 60).toFixed(1);
+  document.getElementById('repTotalTests').textContent = list.reduce((a, b) => a + b.tests, 0);
+  document.getElementById('repTotalDesc').textContent = list.reduce((a, b) => a + b.descriptive, 0);
+
+  // Weekly Chart strictly ordered شنبه -> جمعه
+  const dayTotals = { 'شنبه': 0, 'یکشنبه': 0, 'دوشنبه': 0, 'سه‌شنبه': 0, 'چهارشنبه': 0, 'پنج‌شنبه': 0, 'جمعه': 0 };
+  state.sessions.forEach(s => {
+    const wd = getPersianWeekday(s.date);
+    if (dayTotals[wd] !== undefined) dayTotals[wd] += s.minutes;
+  });
+  const maxVal = Math.max(60, ...Object.values(dayTotals));
+  document.getElementById('weekChart').innerHTML = WEEK_DAYS.map(d => {
+    const pct = Math.round((dayTotals[d] / maxVal) * 100);
+    return `
+      <div class="bar-col">
+        <span style="font-size:9px;color:var(--muted);">${dayTotals[d]}</span>
+        <div class="bar-fill" style="height:${Math.max(4, pct)}%;"></div>
+        <span class="bar-lbl">${d.slice(0, 3)}</span>
+      </div>
+    `;
+  }).join('');
+
+  // Subject breakdown
+  const subMap = {};
+  list.forEach(s => {
+    if (!subMap[s.subject]) subMap[s.subject] = { min: 0, tests: 0, desc: 0 };
+    subMap[s.subject].min += s.minutes;
+    subMap[s.subject].tests += s.tests;
+    subMap[s.subject].desc += s.descriptive;
+  });
+  const subEl = document.getElementById('subjectReportList');
+  const keys = Object.keys(subMap);
+  subEl.innerHTML = keys.length ? keys.map(k => `
+    <div class="list-row">
+      <strong>${k}</strong>
+      <span>${subMap[k].min} دقیقه | ${subMap[k].tests} تست | ${subMap[k].desc} تشریحی</span>
+    </div>
+  `).join('') : '<div style="font-size:12px;color:var(--muted);">داده‌ای برای این بازه وجود ندارد.</div>';
+}
+
+function analyzeSubjectBalance() {
+  if (!state.isPro) {
+    showToast('تحلیل تعادل دروس مخصوص نسخه PRO است');
+    return;
+  }
+  const totals = {};
+  state.subjects.forEach(s => totals[s] = 0);
+  state.sessions.forEach(s => totals[s.subject] = (totals[s.subject] || 0) + s.minutes);
+  const sorted = Object.entries(totals).sort((a, b) => a[1] - b[1]);
+  const weakest = sorted[0];
+  const strongest = sorted[sorted.length - 1];
+  document.getElementById('proBalanceContent').innerHTML = `
+    بیشترین تمرکز شما روی <b>${strongest[0]}</b> (${strongest[1]} دقیقه) و کمترین مطالعه مربوط به <b>${weakest[0]}</b> (${weakest[1]} دقیقه) است. پیشنهاد می‌شود در برنامه هفته حداقل ۹۰ دقیقه به <b>${weakest[0]}</b> اضافه کنید.
+  `;
+}
+
+function exportCSV() {
+  const rows = [['تاریخ', 'درس', 'دقیقه', 'تست', 'تشریحی', 'حواس‌پرتی', 'یادداشت']];
+  state.sessions.forEach(s => rows.push([s.date, s.subject, s.minutes, s.tests, s.descriptive, s.distraction, (s.note || '').replace(/,/g, ' ')]));
+  const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fayo-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  showToast('فایل CSV دانلود شد');
+}
+
+function exportPDF() {
+  window.print();
+}
+
+// ==================== JOURNAL VIEW ====================
+function saveJournalEntry() {
+  const mood = document.getElementById('journalMood').value;
+  const text = document.getElementById('journalText').value.trim();
+  if (!text) return;
+  state.journals.unshift({ id: 'j_' + Date.now(), date: new Date().toLocaleDateString('fa-IR'), mood, text });
+  saveState();
+  document.getElementById('journalText').value = '';
+  renderJournalView();
+  showToast('در دفتر روزانه ثبت شد');
+}
+
+function renderJournalView() {
+  const el = document.getElementById('journalList');
+  el.innerHTML = state.journals.map(j => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;">
+        <span>${j.mood}</span><span>${j.date}</span>
+      </div>
+      <div style="font-size:13px;line-height:1.6;">${j.text}</div>
+    </div>
+  `).join('');
+}
+
+// ==================== MORE VIEW & EXTRA TOOLS ====================
+function addSpacedTopic() {
+  if (!state.isPro) { showToast('مرور فاصله‌دار هوشمند مخصوص نسخه PRO است'); return; }
+  const topic = document.getElementById('srTopic').value.trim();
+  if (!topic) return;
+  state.spaced.unshift({ id: 'sr_' + Date.now(), topic, step: 0, intervals: [1, 3, 6, 12, 30], created: new Date().toLocaleDateString('fa-IR') });
+  saveState();
+  document.getElementById('srTopic').value = '';
+  renderMoreView();
+  showToast('مبحث در چرخه مرور ۱، ۳، ۶، ۱۲، ۳۰ ثبت شد');
+}
+
+function advanceSpaced(id) {
+  const item = state.spaced.find(x => x.id === id);
+  if (item && item.step < item.intervals.length) {
+    item.step += 1;
+    saveState();
+    renderMoreView();
+  }
+}
+
+function addExamResult() {
+  if (!state.isPro) { showToast('ثبت تراز آزمون مخصوص نسخه PRO است'); return; }
+  const title = document.getElementById('examTitle').value.trim() || 'آزمون آزمایشی';
+  const percent = document.getElementById('examPercent').value || '0';
+  const taraz = document.getElementById('examTaraz').value || '0';
+  state.exams.unshift({ title, percent, taraz, date: new Date().toLocaleDateString('fa-IR') });
+  saveState();
+  renderMoreView();
+  showToast('نتیجه آزمون ثبت شد');
+}
+
+function addMistake() {
+  const sub = document.getElementById('mistakeSub').value.trim() || 'عمومی';
+  const note = document.getElementById('mistakeNote').value.trim();
+  if (!note) return;
+  state.mistakes.unshift({ sub, note });
+  saveState();
+  document.getElementById('mistakeNote').value = '';
+  renderMoreView();
+  showToast('نکته در دفتر اشتباهات ذخیره شد');
+}
+
+function saveExamDate() {
+  state.examDate = document.getElementById('targetExamDate').value;
+  saveState();
+  renderMoreView();
+}
+
+function selectTheme(id, isProTheme) {
+  if (isProTheme && !state.isPro) {
+    showToast('این تم اختصاصی نسخه PRO است');
+    return;
+  }
+  state.theme = id;
+  document.body.setAttribute('data-theme', id);
+  saveState();
+  renderMoreView();
+}
+
+function changeStartPage(val) {
+  if (!state.isPro) {
+    showToast('تغییر صفحه شروع مخصوص نسخه PRO است');
+    document.getElementById('startPageSelect').value = 'HOME';
+    return;
+  }
+  state.startPage = val;
+  saveState();
+  showToast('صفحه شروع ذخیره شد');
+}
+
+function renderMoreView() {
+  // Leaderboard
+  const myXp = getTotalXP();
+  const peers = [
+    { name: state.user?.name || 'شما', xp: myXp, me: true },
+    { name: 'سارا محمدی', xp: 1450 },
+    { name: 'امیرحسین کاظمی', xp: 980 },
+    { name: 'زهرا کریمی', xp: 520 },
+    { name: 'مهدی رضایی', xp: 210 }
+  ].sort((a, b) => b.xp - a.xp);
+
+  document.getElementById('leaderboardList').innerHTML = peers.map((p, i) => {
+    const lg = getCurrentLeague(p.xp);
+    return `
+      <div class="list-row" style="${p.me ? 'border:1px solid var(--primary);' : ''}">
+        <span>#${i + 1} <strong>${p.name}</strong> (${lg.icon} ${lg.name})</span>
+        <span class="pill">${p.xp} XP</span>
+      </div>
+    `;
+  }).join('');
+
+  // Spaced Repetition
+  document.getElementById('srList').innerHTML = state.spaced.map(s => {
+    const done = s.step >= s.intervals.length;
+    return `
+      <div class="list-row">
+        <span>${s.topic} (${done ? 'تکمیل شد ✅' : 'مرور روز ' + s.intervals[s.step]})</span>
+        ${done ? '' : `<button type="button" class="btn btn-primary" style="padding:4px 8px;font-size:11px;" onclick="advanceSpaced('${s.id}')">انجام شد</button>`}
+      </div>
+    `;
+  }).join('');
+
+  // Exams
+  document.getElementById('examList').innerHTML = state.exams.map(e => `
+    <div class="list-row"><span>${e.title} (${e.date})</span><span class="pill">درصد: ${e.percent}٪ | تراز: ${e.taraz}</span></div>
+  `).join('');
+
+  // Mistakes
+  document.getElementById('mistakeList').innerHTML = state.mistakes.slice(0, 6).map(m => `
+    <div class="list-row"><strong>${m.sub}:</strong><span>${m.note}</span></div>
+  `).join('');
+
+  // Countdown
+  if (state.examDate) {
+    document.getElementById('targetExamDate').value = state.examDate;
+    const diff = Math.ceil((new Date(state.examDate) - new Date()) / 86400000);
+    document.getElementById('countdownDisplay').textContent = diff >= 0 ? `${diff} روز باقی‌مانده تا آزمون هدف` : 'تاریخ آزمون گذشته است';
+  }
+
+  // Themes Grid
+  document.getElementById('themesGrid').innerHTML = THEMES.map(t => `
+    <button type="button" class="btn ${state.theme === t.id ? 'btn-primary' : 'btn-ghost'}"
+      style="justify-content:space-between;${t.pro ? 'border-color:var(--pro-border);' : ''}"
+      onclick="selectTheme('${t.id}', ${t.pro})">
+      <span>${t.name}</span>
+      ${t.pro ? '<span class="pro-tag">PRO</span>' : '<span style="font-size:10px;color:var(--muted);">رایگان</span>'}
+    </button>
+  `).join('');
+}
+
+// ==================== INDEPENDENT GENERAL SYSTEM ("پلنر") LOGIC ====================
+let genTimerSeconds = 45 * 60;
+let genTimerPresetMin = 45;
+let genTimerRunning = false;
+let genTimerInterval = null;
+let genActiveNoteTag = 'ALL';
+
+const _nowPlanner = new Date();
+let plannerYear = _nowPlanner.getFullYear();
+let plannerMonth = _nowPlanner.getMonth(); // 0-11
+let selectedPlannerIso = _nowPlanner.toISOString().slice(0, 10);
+
+function toIsoDate(y, m0, day) {
+  const mm = String(m0 + 1).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${y}-${mm}-${dd}`;
+}
+
+function formatPersianDayLabel(isoDate) {
+  try {
+    return new Date(isoDate + 'T12:00:00').toLocaleDateString('fa-IR', {
+      month: 'long',
+      day: 'numeric'
+    });
+  } catch (e) {
+    return isoDate;
+  }
+}
+
+function getDaysWithAttachmentSet() {
+  const set = new Set();
+  const gd = state.generalData || {};
+  (gd.focusSessions || []).forEach(s => {
+    if (s.isoDate || s.attachment) set.add(s.isoDate || new Date().toISOString().slice(0, 10));
+  });
+  (gd.notes || []).forEach(n => {
+    if (n.isoDate || n.attachment) set.add(n.isoDate || new Date().toISOString().slice(0, 10));
+  });
+  return set;
+}
+
+function changePlannerMonth(delta) {
+  plannerMonth += delta;
+  if (plannerMonth < 0) {
+    plannerMonth = 11;
+    plannerYear -= 1;
+  } else if (plannerMonth > 11) {
+    plannerMonth = 0;
+    plannerYear += 1;
+  }
+  renderGeneralView();
+}
+
+function selectPlannerDay(isoDate) {
+  selectedPlannerIso = isoDate;
+  renderGeneralView();
+}
+
+function renderPlannerCalendar() {
+  const grid = document.getElementById('plannerCalendarGrid');
+  const titleEl = document.getElementById('plannerMonthTitle');
+  const greenCountEl = document.getElementById('genGreenDaysCount');
+  if (!grid || !titleEl) return;
+
+  const sampleDate = new Date(plannerYear, plannerMonth, 15);
+  titleEl.textContent = 'تقویم پیوست‌ها • ' + sampleDate.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long' });
+
+  const firstDay = new Date(plannerYear, plannerMonth, 1);
+  const totalDays = new Date(plannerYear, plannerMonth + 1, 0).getDate();
+  // Map JS getDay (0=Sun..6=Sat) to Sat-first index (0=Sat..6=Fri)
+  const startSatIdx = (firstDay.getDay() + 1) % 7;
+
+  const activeSet = getDaysWithAttachmentSet();
+  let greenInMonth = 0;
+  let html = '';
+
+  for (let i = 0; i < startSatIdx; i++) {
+    html += '<div class="cal-day-cell empty"></div>';
+  }
+
+  for (let d = 1; d <= totalDays; d++) {
+    const iso = toIsoDate(plannerYear, plannerMonth, d);
+    const hasLog = activeSet.has(iso);
+    if (hasLog) greenInMonth += 1;
+    const isSelected = (iso === selectedPlannerIso);
+    html += `
+      <div class="cal-day-cell ${hasLog ? 'has-log' : 'no-log'} ${isSelected ? 'selected-day' : ''}"
+           onclick="selectPlannerDay('${iso}')"
+           title="${iso} — ${hasLog ? 'دارای پیوست / گزارش (سبز)' : 'بدون پیوست (قرمز)'}">
+        <span>${d}</span>
+        <span style="font-size:8px;opacity:0.85;">${hasLog ? '●' : '×'}</span>
+      </div>
+    `;
+  }
+
+  grid.innerHTML = html;
+  if (greenCountEl) greenCountEl.textContent = String(greenInMonth);
+
+  const selLabel = document.getElementById('selectedPlannerDateLabel');
+  const selPill = document.getElementById('selectedDayStatusPill');
+  if (selLabel) selLabel.textContent = formatPersianDayLabel(selectedPlannerIso);
+  if (selPill) {
+    const dayHas = activeSet.has(selectedPlannerIso);
+    selPill.textContent = dayHas ? '🟢 سبز • دارای پیوست' : '🔴 قرمز • بدون پیوست';
+    selPill.style.color = dayHas ? '#10b981' : '#ef4444';
+  }
+}
+
+function formatGenClock(sec) {
+  const s = Math.max(0, sec);
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const rem = String(s % 60).padStart(2, '0');
+  return `${m}:${rem}`;
+}
+
+function setGenTimerPreset(mins) {
+  genTimerRunning = false;
+  if (genTimerInterval) clearInterval(genTimerInterval);
+  genTimerPresetMin = mins;
+  genTimerSeconds = mins * 60;
+  document.getElementById('genTrackMin').value = String(mins);
+  updateGenTimerUI();
+}
+
+function toggleGenTimer() {
+  if (genTimerRunning) {
+    genTimerRunning = false;
+    if (genTimerInterval) clearInterval(genTimerInterval);
+    updateGenTimerUI();
+    return;
+  }
+  genTimerRunning = true;
+  updateGenTimerUI();
+  genTimerInterval = setInterval(() => {
+    if (!genTimerRunning) return;
+    if (genTimerSeconds > 0) {
+      genTimerSeconds -= 1;
+      updateGenTimerUI();
+    } else {
+      genTimerRunning = false;
+      clearInterval(genTimerInterval);
+      updateGenTimerUI();
+      showToast('بلاک کاری پلنر به پایان رسید!');
+    }
+  }, 1000);
+}
+
+function completeGenTimerToLog() {
+  const elapsedMin = Math.max(1, genTimerPresetMin - Math.floor(genTimerSeconds / 60));
+  document.getElementById('genTrackMin').value = String(elapsedMin);
+  if (!document.getElementById('genTrackName').value.trim()) {
+    document.getElementById('genTrackName').value = `بلاک کاری عمیق (${elapsedMin} دقیقه)`;
+  }
+  genTimerRunning = false;
+  if (genTimerInterval) clearInterval(genTimerInterval);
+  genTimerSeconds = genTimerPresetMin * 60;
+  updateGenTimerUI();
+  addGeneralFocusSession();
+}
+
+function updateGenTimerUI() {
+  const disp = document.getElementById('genTimerDisplay');
+  const status = document.getElementById('genTimerStatus');
+  const btn = document.getElementById('genStartPauseBtn');
+  if (!disp || !status || !btn) return;
+  disp.textContent = formatGenClock(genTimerSeconds);
+  status.textContent = genTimerRunning ? 'در حال اجرای بلاک کاری...' : `آماده شروع (${genTimerPresetMin} دقیقه)`;
+  btn.textContent = genTimerRunning ? '⏸ مکث' : '▶ شروع تایمر';
+}
+
+function addGeneralFocusSession() {
+  const name = document.getElementById('genTrackName').value.trim();
+  const minutes = Math.max(1, parseInt(document.getElementById('genTrackMin').value || '45', 10));
+  const category = document.getElementById('genTrackCategory').value;
+  const attachment = (document.getElementById('genAttachmentRef')?.value || '').trim();
+  const keyPoint = document.getElementById('genTrackKeyPoint').value.trim();
+  if (!name) {
+    showToast('عنوان کار، جلسه یا پیوست را وارد کنید');
+    return;
+  }
+  state.generalData.focusSessions.unshift({
+    id: 'gf_' + Date.now(),
+    name,
+    minutes,
+    category,
+    attachment,
+    keyPoint,
+    isoDate: selectedPlannerIso,
+    date: formatPersianDayLabel(selectedPlannerIso)
+  });
+  saveState();
+  document.getElementById('genTrackName').value = '';
+  if (document.getElementById('genAttachmentRef')) document.getElementById('genAttachmentRef').value = '';
+  document.getElementById('genTrackKeyPoint').value = '';
+  renderGeneralView();
+  showToast('پیوست و گزارش روز ثبت شد (روز در تقویم سبز شد)');
+}
+
+function deleteGeneralFocusSession(id) {
+  state.generalData.focusSessions = state.generalData.focusSessions.filter(item => item.id !== id);
+  saveState();
+  renderGeneralView();
+}
+
+function addGeneralHabit() {
+  const title = document.getElementById('genHabitInput').value.trim();
+  if (!title) return;
+  state.generalData.habits.unshift({
+    id: 'gh_' + Date.now(),
+    title,
+    streak: 1,
+    completedToday: true
+  });
+  saveState();
+  document.getElementById('genHabitInput').value = '';
+  renderGeneralView();
+  showToast('تعهد روزانه اضافه شد');
+}
+
+function toggleGeneralHabit(id) {
+  const h = state.generalData.habits.find(item => item.id === id);
+  if (!h) return;
+  h.completedToday = !h.completedToday;
+  h.streak = h.completedToday ? h.streak + 1 : Math.max(0, h.streak - 1);
+  saveState();
+  renderGeneralView();
+}
+
+function resetAllGenHabitsForNewDay() {
+  state.generalData.habits.forEach(h => { h.completedToday = false; });
+  saveState();
+  renderGeneralView();
+  showToast('تعهدات برای روز جدید آماده شدند');
+}
+
+function addGeneralGoal() {
+  const title = document.getElementById('genGoalTitle').value.trim();
+  const priority = document.getElementById('genGoalPriority')?.value || 'مهم / غیرفوری (Q2)';
+  const progress = Math.min(100, Math.max(0, parseInt(document.getElementById('genGoalProgress').value || '0', 10)));
+  const nextStep = document.getElementById('genGoalNextStep').value.trim();
+  if (!title) return;
+  state.generalData.goals.unshift({ id: 'gg_' + Date.now(), title, priority, progress, nextStep });
+  saveState();
+  document.getElementById('genGoalTitle').value = '';
+  document.getElementById('genGoalNextStep').value = '';
+  renderGeneralView();
+  showToast('پروژه به پلنر اضافه شد');
+}
+
+function quickAddGoalTemplate(title, progress, nextStep, priority = 'مهم / غیرفوری (Q2)') {
+  state.generalData.goals.unshift({ id: 'gg_' + Date.now(), title, priority, progress, nextStep });
+  saveState();
+  renderGeneralView();
+  showToast('قالب آماده اضافه شد');
+}
+
+function stepGeneralGoal(id, delta = 10) {
+  const g = state.generalData.goals.find(item => item.id === id);
+  if (!g) return;
+  g.progress = Math.min(100, Math.max(0, g.progress + delta));
+  saveState();
+  renderGeneralView();
+}
+
+function deleteGeneralGoal(id) {
+  state.generalData.goals = state.generalData.goals.filter(item => item.id !== id);
+  saveState();
+  renderGeneralView();
+}
+
+function setGenNoteFilter(tag) {
+  genActiveNoteTag = tag;
+  document.querySelectorAll('.gen-filter-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tag === tag);
+  });
+  renderGeneralView();
+}
+
+function addGeneralNote() {
+  const tag = document.getElementById('genNoteTag').value.trim() || 'تصمیم استراتژیک';
+  const title = document.getElementById('genNoteTitle').value.trim();
+  const attachment = (document.getElementById('genNoteAttachment')?.value || '').trim();
+  const body = document.getElementById('genNoteBody').value.trim();
+  if (!body && !title && !attachment) return;
+  state.generalData.notes.unshift({
+    id: 'gn_' + Date.now(),
+    tag,
+    title: title || 'ثبت در پلنر',
+    attachment,
+    body,
+    pinned: false,
+    isoDate: selectedPlannerIso,
+    date: formatPersianDayLabel(selectedPlannerIso)
+  });
+  saveState();
+  document.getElementById('genNoteTitle').value = '';
+  if (document.getElementById('genNoteAttachment')) document.getElementById('genNoteAttachment').value = '';
+  document.getElementById('genNoteBody').value = '';
+  renderGeneralView();
+  showToast('در آرشیو پلنر ذخیره شد');
+}
+
+function togglePinGeneralNote(id) {
+  const n = state.generalData.notes.find(item => item.id === id);
+  if (!n) return;
+  n.pinned = !n.pinned;
+  saveState();
+  renderGeneralView();
+}
+
+function deleteGeneralNote(id) {
+  state.generalData.notes = state.generalData.notes.filter(item => item.id !== id);
+  saveState();
+  renderGeneralView();
+}
+
+function renderGeneralView() {
+  updateGenTimerUI();
+  renderPlannerCalendar();
+  const gd = state.generalData;
+  const tagEl = document.getElementById('genAccountTag');
+  if (tagEl && state.generalAuth?.email) {
+    tagEl.textContent = 'حساب پلنر: ' + state.generalAuth.email + ' • بدون رتبه‌بندی';
+  }
+  const totalMin = gd.focusSessions.reduce((a, b) => a + b.minutes, 0);
+
+  document.getElementById('genFocusMin').textContent = totalMin;
+  document.getElementById('genProjectCount').textContent = gd.goals.length;
+
+  const daySessions = gd.focusSessions.filter(item => (item.isoDate || '') === selectedPlannerIso);
+  const shownSessions = daySessions.length ? daySessions : gd.focusSessions.slice(0, 6);
+
+  document.getElementById('genFocusList').innerHTML = shownSessions.length ? shownSessions.map(item => `
+    <div class="list-row">
+      <div>
+        <strong>${item.name}</strong> <span class="pill">${item.category}</span>
+        ${item.attachment ? `<div style="font-size:11px;color:#10b981;margin-top:2px;">📎 پیوست: ${item.attachment}</div>` : ''}
+        <div style="font-size:11px;color:var(--muted);">${item.date}${item.keyPoint ? ' • ' + item.keyPoint : ''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="pill">${item.minutes} دقیقه</span>
+        <button type="button" class="btn btn-ghost" style="padding:3px 7px;font-size:10px;" onclick="deleteGeneralFocusSession('${item.id}')">✕</button>
+      </div>
+    </div>
+  `).join('') : '<div style="font-size:11px;color:var(--muted);text-align:center;padding:6px;">هنوز پیوست یا گزارشی برای این روز ثبت نشده است (روز در تقویم قرمز است).</div>';
+
+  document.getElementById('genHabitList').innerHTML = gd.habits.length ? gd.habits.map(h => `
+    <div class="list-row">
+      <span onclick="toggleGeneralHabit('${h.id}')" style="cursor:pointer;flex:1;">
+        ${h.completedToday ? '✅' : '⬜'} <strong>${h.title}</strong>
+      </span>
+      <span class="pill">🔥 ${h.streak} روز</span>
+    </div>
+  `).join('') : '<div style="font-size:11px;color:var(--muted);text-align:center;padding:6px;">تعهد روزانه‌ای ثبت نشده است.</div>';
+
+  document.getElementById('genGoalList').innerHTML = gd.goals.length ? gd.goals.map(g => `
+    <div class="gen-note-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong>${g.title}</strong>
+        <span class="pill">${g.progress}٪</span>
+      </div>
+      <div style="font-size:10px;color:var(--primary);margin-top:3px;">${g.priority || 'اولویت اجرایی'}</div>
+      ${g.nextStep ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">گام بعدی: ${g.nextStep}</div>` : ''}
+      <div style="background:var(--surface);height:7px;border-radius:999px;margin:7px 0;overflow:hidden;">
+        <div style="width:${g.progress}%;height:100%;background:var(--primary);transition:width 0.25s;"></div>
+      </div>
+      <div style="display:flex;gap:6px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="stepGeneralGoal('${g.id}', -10)">-۱۰٪</button>
+        <button type="button" class="btn btn-primary" style="padding:4px 8px;font-size:11px;" onclick="stepGeneralGoal('${g.id}', 10)">+۱۰٪</button>
+        <button type="button" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;" onclick="deleteGeneralGoal('${g.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('') : '<div style="font-size:11px;color:var(--muted);text-align:center;padding:8px;">پروژه‌ای ثبت نشده است؛ از قالب‌های آماده یا فرم بالا استفاده کنید.</div>';
+
+  const q = (document.getElementById('genNoteSearch')?.value || '').trim().toLowerCase();
+  const filteredNotes = gd.notes
+    .filter(n => genActiveNoteTag === 'ALL' || n.tag === genActiveNoteTag)
+    .filter(n => !q || (n.title || '').toLowerCase().includes(q) || (n.body || '').toLowerCase().includes(q) || (n.attachment || '').toLowerCase().includes(q) || (n.tag || '').toLowerCase().includes(q))
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+  document.getElementById('genNoteList').innerHTML = filteredNotes.length ? filteredNotes.map(n => `
+    <div class="gen-note-card" style="${n.pinned ? 'border-color:var(--primary);' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+        <div>
+          <span class="pill">${n.tag}</span>
+          <strong style="margin-right:4px;">${n.title || ''}</strong>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn btn-ghost" style="padding:2px 7px;font-size:10px;" onclick="togglePinGeneralNote('${n.id}')">${n.pinned ? '📌' : '📍'}</button>
+          <button type="button" class="btn btn-ghost" style="padding:2px 7px;font-size:10px;" onclick="deleteGeneralNote('${n.id}')">✕</button>
+        </div>
+      </div>
+      ${n.attachment ? `<div style="font-size:11px;color:#10b981;margin-bottom:3px;">📎 پیوست: ${n.attachment}</div>` : ''}
+      <div style="line-height:1.6;">${n.body}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px;">${n.date}</div>
+    </div>
+  `).join('') : '<div style="font-size:11px;color:var(--muted);text-align:center;padding:8px;">موردی با این فیلتر پیدا نشد.</div>';
+}
+
+// ==================== PRO ACTIVATION, BACKUP & RELEASES ====================
+function activateProCode() {
+  const code = document.getElementById('proCodeInput').value.trim().toUpperCase();
+  if (!code) return;
+  if (code.startsWith('FAYO-') || code === 'FAYOPRO2026') {
+    state.isPro = true;
+    saveState();
+    initAppUI();
+    showToast('نسخه ویژه PRO با موفقیت فعال شد!');
+  } else {
+    showToast('کد فعال‌سازی نامعتبر است');
+  }
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fayo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('فایل پشتیبان دانلود شد');
+}
+
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = {
+        ...state,
+        ...data,
+        sessions: (Array.isArray(data.sessions) && data.sessions.length) ? data.sessions : state.sessions,
+        plans: (Array.isArray(data.plans) && data.plans.length) ? data.plans : state.plans,
+        journals: (Array.isArray(data.journals) && data.journals.length) ? data.journals : state.journals,
+        spaced: (Array.isArray(data.spaced) && data.spaced.length) ? data.spaced : state.spaced,
+        exams: (Array.isArray(data.exams) && data.exams.length) ? data.exams : state.exams,
+        mistakes: (Array.isArray(data.mistakes) && data.mistakes.length) ? data.mistakes : state.mistakes,
+        generalData: {
+          focusSessions: (data.generalData?.focusSessions?.length) ? data.generalData.focusSessions : (state.generalData?.focusSessions || []),
+          habits: (data.generalData?.habits?.length) ? data.generalData.habits : (state.generalData?.habits || []),
+          goals: (data.generalData?.goals?.length) ? data.generalData.goals : (state.generalData?.goals || []),
+          notes: (data.generalData?.notes?.length) ? data.generalData.notes : (state.generalData?.notes || [])
+        }
+      };
+      saveState();
+      initAppUI();
+      showToast('اطلاعات با موفقیت بازیابی شد');
+    } catch (err) {
+      showToast('فایل پشتیبان معتبر نیست');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function checkAppUpdates() {
+  const localRel = JSON.parse(localStorage.getItem('fayo_latest_release') || 'null');
+  const res = await sbFetch('/rest/v1/app_releases?select=*&order=build_number.desc&limit=1', {}, 3500);
+  const rel = (res.ok && Array.isArray(res.data) && res.data[0]) ? res.data[0] : localRel;
+
+  if (rel && Number(rel.build_number) > APP_BUILD) {
+    document.getElementById('latestReleaseInfo').innerHTML = `
+      نسخه جدید <b>${rel.version}</b> منتشر شد: ${rel.notes || ''}
+      ${rel.download_url ? `<br><a href="${rel.download_url}" target="_blank" style="color:var(--primary);">دانلود نسخه جدید</a>` : ''}
+    `;
+    showToast('نسخه جدید در دسترس است!');
+  } else {
+    document.getElementById('latestReleaseInfo').textContent = `شما از آخرین نسخه (${APP_VERSION}) استفاده می‌کنید.`;
+    showToast('برنامه به‌روز است');
+  }
+}
+
+async function publishRelease() {
+  if (!state.isAdmin) return;
+  const version = document.getElementById('relVersion').value.trim();
+  const build_number = parseInt(document.getElementById('relBuild').value || '0', 10);
+  const download_url = document.getElementById('relUrl').value.trim();
+  const notes = document.getElementById('relNotes').value.trim();
+  if (!version || !build_number) { showToast('نسخه و شماره ساخت را وارد کنید'); return; }
+
+  const payload = { version, build_number, download_url, notes, created_at: new Date().toISOString() };
+  localStorage.setItem('fayo_latest_release', JSON.stringify(payload));
+  await sbFetch('/rest/v1/app_releases', { method: 'POST', body: JSON.stringify(payload) }, 3500);
+  showToast(`اعلان نسخه ${version} منتشر شد`);
+}
+
+// ==================== UI HELPERS ====================
+function openProfileModal() { document.getElementById('profileModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// ==================== BOOT ====================
+loadState();
+if (state.user) {
+  document.getElementById('authScreen').style.display = 'none';
+  initAppUI();
+  recordInstallAndPresence();
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>
